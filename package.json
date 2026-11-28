@@ -1,0 +1,19 @@
+{
+  "name": "beta-reader-core",
+  "version": "0.1.0",
+  "description": "Offline-first manuscript review pipeline: ingestion, chapter detection, token-aware splitting, cost estimation, budget reservations, retrying jobs and report rendering.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "beta-reader": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/http/server.js",
+    "cli": "node src/cli.js"
+  }
+}

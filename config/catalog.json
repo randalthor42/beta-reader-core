@@ -1,0 +1,52 @@
+{
+  "providers": [
+    { "key": "mock", "name": "Mock provider (offline heuristic reviewer)", "status": "active", "budgetUsd": "25.00" },
+    { "key": "replay", "name": "Replay provider (recorded responses)", "status": "active", "budgetUsd": "10.00" }
+  ],
+  "models": [
+    {
+      "key": "mock-lite",
+      "provider": "mock",
+      "displayName": "Mock Lite",
+      "contextSize": 2560,
+      "maxOutputTokens": 1024,
+      "inputUsdPerMTok": "0.15",
+      "outputUsdPerMTok": "0.60",
+      "status": "active",
+      "promptTemplate": "beta-reader-v1"
+    },
+    {
+      "key": "mock-pro",
+      "provider": "mock",
+      "displayName": "Mock Pro",
+      "contextSize": 16384,
+      "maxOutputTokens": 2048,
+      "inputUsdPerMTok": "1.25",
+      "outputUsdPerMTok": "5.00",
+      "status": "active",
+      "promptTemplate": "beta-reader-v1"
+    },
+    {
+      "key": "mock-legacy",
+      "provider": "mock",
+      "displayName": "Mock Legacy",
+      "contextSize": 2048,
+      "maxOutputTokens": 512,
+      "inputUsdPerMTok": "0.50",
+      "outputUsdPerMTok": "1.50",
+      "status": "retired",
+      "promptTemplate": "beta-reader-v1"
+    },
+    {
+      "key": "replay-lite",
+      "provider": "replay",
+      "displayName": "Replay Lite",
+      "contextSize": 3072,
+      "maxOutputTokens": 1024,
+      "inputUsdPerMTok": "0.30",
+      "outputUsdPerMTok": "1.20",
+      "status": "active",
+      "promptTemplate": "beta-reader-v1"
+    }
+  ]
+}

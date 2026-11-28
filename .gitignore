@@ -1,0 +1,12 @@
+node_modules/
+data/
+reports/
+/report.*
+*.tmp
+*.log
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
