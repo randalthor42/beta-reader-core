@@ -10,10 +10,17 @@ import { JobRunner } from './jobs/jobRunner.js';
 import { DetectorRegistry } from './manuscript/detection/detectorRegistry.js';
 import { markdownHeadingDetector } from './manuscript/detection/markdownHeadingDetector.js';
 import { numberedHeadingDetector } from './manuscript/detection/numberedHeadingDetector.js';
+import { partHeadingDetector } from './manuscript/detection/partHeadingDetector.js';
+import { sceneBreakDetector } from './manuscript/detection/sceneBreakDetector.js';
 import { tocDetector } from './manuscript/detection/tocDetector.js';
 import { ManuscriptService } from './manuscript/manuscriptService.js';
+import { docxReader } from './manuscript/readers/docxReader.js';
+import { epubReader } from './manuscript/readers/epubReader.js';
+import { htmlReader } from './manuscript/readers/htmlReader.js';
 import { markdownReader } from './manuscript/readers/markdownReader.js';
+import { odtReader } from './manuscript/readers/odtReader.js';
 import { ReaderRegistry } from './manuscript/readers/readerRegistry.js';
+import { rtfReader } from './manuscript/readers/rtfReader.js';
 import { txtReader } from './manuscript/readers/txtReader.js';
 import { RunService } from './runs/runService.js';
 import { createLogger, systemClock } from './shared/runtime.js';
@@ -63,8 +70,8 @@ export function createApp(options = {}) {
     clock,
     logger,
     maxBytes: options.maxUploadBytes,
-    readers: new ReaderRegistry([txtReader, markdownReader]),
-    detectors: new DetectorRegistry([tocDetector, numberedHeadingDetector, markdownHeadingDetector]),
+    readers: new ReaderRegistry([txtReader, markdownReader, docxReader, epubReader, odtReader, rtfReader, htmlReader]),
+    detectors: new DetectorRegistry([tocDetector, numberedHeadingDetector, markdownHeadingDetector, partHeadingDetector, sceneBreakDetector]),
   });
 
   const runs = new RunService({

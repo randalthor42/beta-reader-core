@@ -1,4 +1,5 @@
 import { ValidationError } from '../shared/errors.js';
+import { manuscriptStats } from '../manuscript/stats.js';
 import { getRenderer } from '../report/renderers.js';
 
 /**
@@ -36,7 +37,7 @@ export function createRoutes(app) {
 
     route('GET', '/strategies', () => ({ json: app.strategies.list() })),
 
-    route('GET', '/budgets', () => ({ json: app.catalog.listProviders().map((p) => app.budget.getBalance(p.key)) })),
+    route('GET', '/budgets', () => ({ json: app.catalog.listProviders().map((p) => app.budget.getSummary(p.key)) })),
 
     route('POST', '/manuscripts', ({ body }) => {
       requireFields(body, ['fileName']);
@@ -62,6 +63,16 @@ export function createRoutes(app) {
       const run = app.runs.startRun({ manuscriptId: body.manuscriptId, modelKey: body.modelKey, strategy: body.strategy });
       app.runs.executeRun(run.id).catch((error) => app.logger.error('run.background_error', { runId: run.id, message: error.message }));
       return { status: 202, json: run };
+    }),
+
+    route('GET', '/manuscripts/:id/stats', ({ params }) => ({
+      json: manuscriptStats(app.manuscripts.getManuscript(params.id), app.manuscripts.getChapters(params.id)),
+    })),
+
+    route('GET', '/runs', ({ query }) => {
+      const limit = query.has('limit') ? Number(query.get('limit')) : 50;
+      if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new ValidationError('limit must be a whole number from 1 to 500');
+      return { json: app.runs.listRuns({ status: query.get('status') ?? undefined, manuscriptId: query.get('manuscriptId') ?? undefined, limit }) };
     }),
 
     route('GET', '/runs/:id', ({ params }) => ({ json: app.runs.getRun(params.id) })),

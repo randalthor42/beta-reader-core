@@ -45,6 +45,23 @@ export class BudgetGuard {
   }
 
   /**
+   * Balance plus reservation and spending figures for reporting.
+   *
+   * @param {string} providerKey
+   * @returns {{providerKey: string, remaining: number, held: number, available: number, heldReservations: number, spent: number, reservations: number}}
+   */
+  getSummary(providerKey) {
+    const balance = this.getBalance(providerKey);
+    const reservations = this.store.find('reservations', { providerKey });
+    return {
+      ...balance,
+      heldReservations: reservations.filter((r) => r.status === 'held').length,
+      spent: reservations.reduce((sum, r) => sum + r.spent, 0),
+      reservations: reservations.length,
+    };
+  }
+
+  /**
    * Holds money for upcoming work.
    *
    * @param {string} providerKey

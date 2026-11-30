@@ -1,3 +1,5 @@
+import { overusedWords } from '../manuscript/wordFrequency.js';
+
 const SEVERITY_RANK = { high: 0, medium: 1, low: 2 };
 const SCORE_KEYS = ['pacing', 'prose', 'dialogue', 'clarity'];
 
@@ -28,6 +30,9 @@ export function buildReport({ run, manuscript, model, chapters, splits, results,
 
   const allIssues = chapterReports.flatMap((c) => c.issues.map((issue) => ({ ...issue, chapter: c.title })));
   const finalMemory = run.finalMemory ?? { characters: {}, places: {}, recentEvents: [] };
+  const characters = topEntries(finalMemory.characters, 10);
+  const titleWords = chapters.flatMap((c) => c.title.match(/[A-Za-z]+/g) ?? []);
+  const names = [...Object.keys(finalMemory.characters), ...Object.keys(finalMemory.places).flatMap((p) => p.split(/\s+/))];
 
   return {
     title: manuscript.title,
@@ -48,8 +53,9 @@ export function buildReport({ run, manuscript, model, chapters, splits, results,
       scores: averageScores(chapterReports.map((c) => c.scores).filter(Boolean)),
       issueCounts: countBy(allIssues, 'type'),
       topIssues: allIssues.filter((i) => i.severity !== 'low').sort(bySeverity).slice(0, 5),
-      characters: topEntries(finalMemory.characters, 10),
+      characters,
       places: topEntries(finalMemory.places, 10),
+      overusedWords: overusedWords(manuscript.text ?? '', { exclude: [...names, ...titleWords], limit: 8 }),
     },
     chapters: chapterReports,
   };

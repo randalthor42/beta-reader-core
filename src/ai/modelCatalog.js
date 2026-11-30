@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { NotFoundError, ValidationError } from '../shared/errors.js';
 import { usdToMicros } from '../shared/money.js';
+import { formatProblems, validateCatalog } from './catalogValidator.js';
 
 /**
  * @typedef {object} Provider
@@ -42,6 +43,11 @@ export class ModelCatalog {
    * @throws {ValidationError} when the catalog is inconsistent
    */
   constructor(raw) {
+    const errors = validateCatalog(raw).filter((p) => p.level === 'error');
+    if (errors.length) {
+      throw new ValidationError(`Invalid model catalog:
+${formatProblems(errors)}`, { problems: errors });
+    }
     /** @type {Map<string, Provider>} */
     this.providers = new Map(raw.providers.map((p) => [p.key, normalizeProvider(p)]));
     /** @type {Map<string, Model>} */

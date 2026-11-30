@@ -6,7 +6,7 @@
   "license": "MIT",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=22.2"
   },
   "bin": {
     "beta-reader": "src/cli.js"
@@ -14,6 +14,8 @@
   "scripts": {
     "test": "node --test",
     "start": "node src/http/server.js",
-    "cli": "node src/cli.js"
+    "cli": "node src/cli.js",
+    "samples": "node scripts/make-samples.js",
+    "samples:check": "node scripts/make-samples.js --check"
   }
 }

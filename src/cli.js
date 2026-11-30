@@ -3,8 +3,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { createApp, createDefaultProviders } from './app.js';
+import { DEFAULT_CATALOG_PATH, createApp, createDefaultProviders } from './app.js';
+import { formatProblems, validateCatalog } from './ai/catalogValidator.js';
+import { EXPORT_FORMATS, exportManuscript } from './manuscript/exporter.js';
+import { LINT_RULES, lintManuscript } from './manuscript/lint.js';
+import { overusedWords, topWords, vocabularyRichness } from './manuscript/wordFrequency.js';
 import { parseFailureSpecs } from './ai/providers/mockProvider.js';
+import { manuscriptStats } from './manuscript/stats.js';
 import { getRenderer } from './report/renderers.js';
 import { AppError } from './shared/errors.js';
 import { formatUsd } from './shared/money.js';
@@ -18,15 +23,27 @@ Commands:
   estimate <file> --model <key>  Estimate cost
   run      <file> --model <key>  Review a manuscript and write a report
   report   <runId>               Render the report of a stored run (needs --store)
+  runs                           List stored runs, newest first (needs --store)
+  budgets                        Show provider budgets, holds and spending
+  stats    <file>                Word, sentence, dialogue and readability stats (no AI calls)
+  lint     <file>                Formatting problems: quotes, brackets, spaces, dashes (exit 1 if any)
+  words    <file>                Most used and overused words (no AI calls)
+  export   <file>                Write the manuscript as clean md or txt with detected chapters
+  check-config [catalog.json]    Validate a model catalog (default: config/catalog.json)
 
 Options:
   --model <key>        Model key from config/catalog.json
   --strategy <name>    Processing strategy (default: one-pass-memory)
   --store <path>       ":memory:" (default) or a .json file to persist data
-  --format <fmt>       Report format: md | html | json (default: md)
+  --format <fmt>       Report format: md | html | json | csv | txt; export: md | txt (default: md)
   --out <path>         Write the report to a file instead of stdout
   --fail <spec>        Inject mock failures, e.g. 2:3:rate_limit (repeatable)
   --retry-delay <ms>   Base retry delay in ms (default: 0 in the CLI)
+  --status <status>    With runs: only runs in this status (queued, running, completed, failed)
+  --limit <n>          With runs or words: show at most n rows (default: 20)
+  --json               With runs, budgets, stats, lint and words: print JSON instead of a table
+  --rule <id>          With lint: only run this rule (repeatable). Rules: ${LINT_RULES.map((r) => r.id).join(', ')}
+  --numbered           With export: number the chapter headings
   --help               Show this help`;
 
 const OPTIONS = {
@@ -37,6 +54,11 @@ const OPTIONS = {
   out: { type: 'string' },
   fail: { type: 'string', multiple: true, default: [] },
   'retry-delay': { type: 'string', default: '0' },
+  status: { type: 'string' },
+  limit: { type: 'string', default: '20' },
+  json: { type: 'boolean', default: false },
+  rule: { type: 'string', multiple: true, default: [] },
+  numbered: { type: 'boolean', default: false },
   help: { type: 'boolean', default: false },
 };
 
@@ -53,6 +75,11 @@ export async function main(argv, { stdout = (text) => process.stdout.write(text)
   if (values.help || !command) {
     stdout(`${USAGE}\n`);
     return command || values.help ? 0 : 1;
+  }
+
+  if (command === 'check-config') {
+    return checkConfig(target ?? DEFAULT_CATALOG_PATH, values, (line = '') => stdout(`${line}
+`));
   }
 
   const app = createApp({
@@ -78,7 +105,112 @@ export async function main(argv, { stdout = (text) => process.stdout.write(text)
     return emitReport(app, target, values, print);
   }
 
+  if (command === 'runs') {
+    const limit = Number(values.limit);
+    if (!Number.isInteger(limit) || limit < 1) throw new AppError('VALIDATION_ERROR', '--limit must be a positive whole number');
+    const runs = app.runs.listRuns({ status: values.status, limit });
+    if (values.json) return printJson(print, runs);
+    if (!runs.length) {
+      print(values.status ? `No ${values.status} runs.` : 'No runs stored. Use --store <file.json> to keep runs between commands.');
+      return 0;
+    }
+    print(`${'ID'.padEnd(10)} ${'STATUS'.padEnd(10)} ${'MODEL'.padEnd(12)} ${'CALLS'.padStart(5)} ${'ACTUAL'.padStart(10)} ${'ESTIMATE'.padStart(10)}  MANUSCRIPT`);
+    for (const run of runs) {
+      print(`${run.id.padEnd(10)} ${run.status.padEnd(10)} ${run.modelKey.padEnd(12)} ${String(run.calls).padStart(5)} ` +
+        `${formatUsd(run.actualMicros).padStart(10)} ${formatUsd(run.estimatedMicros).padStart(10)}  ${run.manuscriptTitle ?? '?'}`);
+    }
+    return 0;
+  }
+
+  if (command === 'budgets') {
+    const budgets = app.catalog.listProviders().map((provider) => app.budget.getSummary(provider.key));
+    if (values.json) return printJson(print, budgets);
+    print(`${'PROVIDER'.padEnd(10)} ${'REMAINING'.padStart(10)} ${'HELD'.padStart(10)} ${'AVAILABLE'.padStart(10)} ${'SPENT'.padStart(10)}  RESERVATIONS`);
+    for (const b of budgets) {
+      print(`${b.providerKey.padEnd(10)} ${formatUsd(b.remaining).padStart(10)} ${formatUsd(b.held).padStart(10)} ` +
+        `${formatUsd(b.available).padStart(10)} ${formatUsd(b.spent).padStart(10)}  ${b.reservations} (${b.heldReservations} held)`);
+    }
+    return 0;
+  }
+
   requireValue(target, 'file');
+
+  if (command === 'lint') {
+    const { manuscript } = app.manuscripts.ingest({ fileName: basename(target), content: readFileSync(target) });
+    let result;
+    try {
+      result = lintManuscript(manuscript.text, { rules: values.rule });
+    } catch (error) {
+      if (error instanceof RangeError) throw new AppError('VALIDATION_ERROR', error.message);
+      throw error;
+    }
+    if (values.json) {
+      printJson(print, result);
+    } else if (!result.findings.length) {
+      print(`${basename(target)}: no formatting problems found`);
+    } else {
+      for (const f of result.findings) print(`${basename(target)}:${f.line}:${f.column}  ${f.rule.padEnd(32)} ${f.message}  ${f.excerpt}`);
+      const summary = Object.entries(result.counts).map(([rule, n]) => `${rule} ${n}`).join(', ');
+      print(`${Object.values(result.counts).reduce((a, b) => a + b, 0)} problem(s): ${summary}${result.truncated ? ' (some not shown)' : ''}`);
+    }
+    return result.findings.length ? 1 : 0;
+  }
+
+  if (command === 'words') {
+    const { manuscript, chapters } = app.manuscripts.ingest({ fileName: basename(target), content: readFileSync(target) });
+    const exclude = chapters.flatMap((c) => c.title.match(/[A-Za-z]+/g) ?? []);
+    const limit = Number(values.limit);
+    if (!Number.isInteger(limit) || limit < 1) throw new AppError('VALIDATION_ERROR', '--limit must be a positive whole number');
+    const result = {
+      words: manuscript.wordCount,
+      vocabularyRichness: vocabularyRichness(manuscript.text),
+      top: topWords(manuscript.text, { limit, exclude }),
+      overused: overusedWords(manuscript.text, { exclude }),
+    };
+    if (values.json) return printJson(print, result);
+    print(`${manuscript.title}: ${result.words} words, vocabulary richness ${result.vocabularyRichness}% distinct`);
+    print(`${'WORD'.padEnd(20)} ${'COUNT'.padStart(6)} ${'PER 1K'.padStart(7)}`);
+    for (const w of result.top) print(`${w.word.padEnd(20)} ${String(w.count).padStart(6)} ${String(w.perThousand).padStart(7)}`);
+    if (result.overused.length) {
+      print(`Possibly overused (names included; ignore the ones that are characters or places):`);
+      print(`  ${result.overused.map((w) => `${w.word}${w.crutch ? '*' : ''} (${w.perThousand}/1k)`).join(', ')}`);
+      if (result.overused.some((w) => w.crutch)) print('  * crutch word editors often cut');
+    }
+    return 0;
+  }
+
+  if (command === 'export') {
+    const format = values.format === 'md' || values.format === 'txt' ? values.format : null;
+    if (!format) throw new AppError('VALIDATION_ERROR', `export supports --format ${EXPORT_FORMATS.join(' or ')}`);
+    const { manuscript, chapters } = app.manuscripts.ingest({ fileName: basename(target), content: readFileSync(target) });
+    const output = exportManuscript(manuscript, chapters, { format, numbered: values.numbered });
+    if (values.out) {
+      writeFileSync(values.out, output);
+      print(`Exported ${chapters.length} chapter(s) to ${values.out}`);
+    } else {
+      stdout(output);
+    }
+    return 0;
+  }
+
+  if (command === 'stats') {
+    const { manuscript, chapters } = app.manuscripts.ingest({ fileName: basename(target), content: readFileSync(target) });
+    const stats = manuscriptStats(manuscript, chapters);
+    if (values.json) return printJson(print, stats);
+    const o = stats.overall;
+    print(`${stats.title}: ${o.words} words, ${o.sentences} sentences, ${o.paragraphs} paragraphs, about ${o.readingMinutes} min to read`);
+    print(`Average sentence ${o.avgSentenceWords} words (longest ${o.longestSentenceWords}) · dialogue ${o.dialoguePercent}% · reading ease ${o.readingEase ?? 'n/a'}`);
+    print(`${'#'.padStart(3)} ${'CHAPTER'.padEnd(40)} ${'WORDS'.padStart(6)} ${'AVG'.padStart(5)} ${'DLG%'.padStart(5)} ${'EASE'.padStart(6)}`);
+    for (const c of stats.chapters) {
+      print(`${String(c.index).padStart(3)} ${truncate(c.title, 40).padEnd(40)} ${String(c.words).padStart(6)} ${String(c.avgSentenceWords).padStart(5)} ` +
+        `${String(c.dialoguePercent).padStart(5)} ${String(c.readingEase ?? '-').padStart(6)}`);
+    }
+    for (const outlier of stats.outliers) {
+      print(`Note: "${outlier.title}" is ${outlier.ratio}x the median chapter length.`);
+    }
+    return 0;
+  }
+
   requireValue(values.model, '--model');
   const { manuscript, chapters } = app.manuscripts.ingest({ fileName: basename(target), content: readFileSync(target) });
   const request = { manuscriptId: manuscript.id, modelKey: values.model, strategy: values.strategy };
@@ -129,6 +261,34 @@ function emitReport(app, runId, values, print) {
     print(output);
   }
   return 0;
+}
+
+function checkConfig(path, values, print) {
+  let raw;
+  try {
+    raw = JSON.parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    print(`${path}: cannot read catalog: ${error.message}`);
+    return 1;
+  }
+  const problems = validateCatalog(raw);
+  if (values.json) {
+    printJson(print, problems);
+  } else if (!problems.length) {
+    print(`${path}: OK (${raw.providers.length} providers, ${raw.models.length} models)`);
+  } else {
+    print(formatProblems(problems));
+  }
+  return problems.some((p) => p.level === 'error') ? 1 : 0;
+}
+
+function printJson(print, value) {
+  print(JSON.stringify(value, null, 2));
+  return 0;
+}
+
+function truncate(text, width) {
+  return text.length > width ? `${text.slice(0, width - 1)}…` : text;
 }
 
 function requireValue(value, name) {

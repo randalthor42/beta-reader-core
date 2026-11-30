@@ -41,6 +41,10 @@ export const markdownRenderer = {
     if (report.overall.characters.length) {
       lines.push('### Cast', '', report.overall.characters.map((c) => `${c.name} (${c.mentions})`).join(', '), '');
     }
+    if (report.overall.overusedWords?.length) {
+      lines.push('### Overused words', '', '| Word | Count | Per 1,000 words |', '|---|---:|---:|',
+        ...report.overall.overusedWords.map((w) => `| ${w.word}${w.crutch ? ' (crutch)' : ''} | ${w.count} | ${w.perThousand} |`), '');
+    }
     for (const chapter of report.chapters) {
       lines.push(`## ${chapter.title}`, '', `${chapter.wordCount} words`, '', ...scoreLines(chapter.scores), '');
       chapter.summaries.forEach((summary) => lines.push(`> ${summary}`, ''));
@@ -94,6 +98,7 @@ export const htmlRenderer = {
   ${scoreTable(report.overall.scores)}
   ${list('Top issues', report.overall.topIssues.map((i) => `<strong>${esc(i.type)}</strong> (${i.severity}, ${esc(i.chapter)}): ${esc(i.suggestion)}`))}
   ${list('Cast', report.overall.characters.map((c) => `${esc(c.name)} (${c.mentions})`))}
+  ${list('Overused words', (report.overall.overusedWords ?? []).map((w) => `${esc(w.word)}${w.crutch ? ' <span class="muted">(crutch)</span>' : ''}: ${w.count} (${w.perThousand} per 1,000 words)`))}
 ${chapters}
 </body>
 </html>
@@ -101,8 +106,77 @@ ${chapters}
   },
 };
 
+/** Columns of the CSV issue export, in order. */
+export const CSV_COLUMNS = ['chapter_index', 'chapter', 'type', 'severity', 'excerpt', 'suggestion'];
+
+/**
+ * One row per issue, for sorting and filtering in a spreadsheet. Fields are
+ * quoted per RFC 4180, and cells that a spreadsheet would run as a formula
+ * (starting with =, +, -, @) are prefixed with an apostrophe.
+ *
+ * @type {ReportRenderer}
+ */
+export const csvRenderer = {
+  format: 'csv',
+  contentType: 'text/csv; charset=utf-8',
+  extension: '.csv',
+  render(report) {
+    const rows = [CSV_COLUMNS];
+    for (const chapter of report.chapters) {
+      for (const issue of chapter.issues) {
+        rows.push([chapter.index, chapter.title, issue.type, issue.severity, issue.excerpt, issue.suggestion]);
+      }
+    }
+    return `${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
+  },
+};
+
+/**
+ * Plain text for terminals and e-mail: no markup, wrapped at 80 columns.
+ *
+ * @type {ReportRenderer}
+ */
+export const textRenderer = {
+  format: 'txt',
+  contentType: 'text/plain; charset=utf-8',
+  extension: '.txt',
+  render(report) {
+    const out = [];
+    const rule = (char) => out.push(char.repeat(Math.min(80, Math.max(20, report.title.length + 22))));
+    out.push(`BETA READER REPORT: ${report.title.toUpperCase()}`);
+    rule('=');
+    out.push(`Model ${report.model.name} | strategy ${report.strategy} | ${report.generatedAt}`);
+    out.push(`${report.totals.words} words, ${report.totals.chapters} chapters, ${report.totals.splits} passages`);
+    out.push(`Cost ${formatUsd(report.totals.actualMicros)} (estimated ${formatUsd(report.totals.estimatedMicros)})`);
+    if (report.overall.scores) out.push(scoreText(report.overall.scores));
+    out.push('');
+    if (report.overall.topIssues.length) {
+      out.push('TOP ISSUES');
+      report.overall.topIssues.forEach((i, n) => out.push(...wrap(`${n + 1}. ${i.type} (${i.severity}, ${i.chapter}): ${i.suggestion}`, '   ')));
+      out.push('');
+    }
+    if (report.overall.characters.length) {
+      out.push(...wrap(`CAST: ${report.overall.characters.map((c) => `${c.name} (${c.mentions})`).join(', ')}`, '      '), '');
+    }
+    if (report.overall.overusedWords?.length) {
+      out.push(...wrap(`OVERUSED: ${report.overall.overusedWords.map((w) => `${w.word} (${w.count})`).join(', ')}`, '          '), '');
+    }
+    for (const chapter of report.chapters) {
+      out.push(chapter.title);
+      rule('-');
+      out.push(`${chapter.wordCount} words`);
+      if (chapter.scores) out.push(scoreText(chapter.scores));
+      chapter.summaries.forEach((summary) => out.push(...wrap(summary, '  ', '  ')));
+      chapter.strengths.forEach((strength) => out.push(...wrap(`+ ${strength}`, '    ')));
+      chapter.issues.forEach((i) => out.push(...wrap(`! [${i.severity}] ${i.type}: ${i.excerpt}. ${i.suggestion}`, '    ')));
+      out.push('');
+    }
+    return `${out.join('\n').trimEnd()}\n`;
+  },
+};
+
 /** Renderers by format. Register new formats (e.g. PDF) here. */
-export const RENDERERS = new Map([jsonRenderer, markdownRenderer, htmlRenderer].map((r) => [r.format, r]));
+export const RENDERERS = new Map([jsonRenderer, markdownRenderer, htmlRenderer, csvRenderer, textRenderer].map((r) => [r.format, r]));
 
 /**
  * @param {string} format
@@ -139,4 +213,46 @@ function scoreTable(scores) {
 function list(title, items) {
   if (!items.length) return '';
   return `<h3>${title}</h3><ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+}
+
+/**
+ * Quotes one CSV cell.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function csvCell(value) {
+  let text = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/**
+ * Greedy word wrap.
+ *
+ * @param {string} text
+ * @param {string} [indent] prefix for continuation lines
+ * @param {string} [first] prefix for the first line
+ * @param {number} [width]
+ * @returns {string[]}
+ */
+export function wrap(text, indent = '', first = '', width = 80) {
+  const lines = [];
+  let line = first;
+  let empty = true;
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    if (!empty && line.length + 1 + word.length > width) {
+      lines.push(line);
+      line = indent + word;
+    } else {
+      line = empty ? line + word : `${line} ${word}`;
+    }
+    empty = false;
+  }
+  if (!empty) lines.push(line);
+  return lines;
+}
+
+function scoreText(scores) {
+  return `Scores: pacing ${scores.pacing}, prose ${scores.prose}, dialogue ${scores.dialogue}, clarity ${scores.clarity}`;
 }

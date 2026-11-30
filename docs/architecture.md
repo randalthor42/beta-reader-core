@@ -13,16 +13,17 @@
 
 | Module | Responsibility |
 |---|---|
-| `shared/` | Error types, money helpers, text helpers, clock, sleep, JSON logger |
+| `shared/` | Error types, money helpers, text helpers, clock, sleep, JSON logger, ZIP reader/writer, XML text helpers |
 | `storage/` | Store contract (`insert`, `get`, `require`, `update`, `find`, `findOne`, `remove`, `transaction`) and its backends |
-| `manuscript/` | Upload safety, readers per format, chapter detection, paragraph-aware splitting |
-| `ai/` | Model catalog, prompt templates, story memory, response validation, provider clients |
+| `manuscript/` | Upload safety, readers per format (txt, md, docx, odt, rtf, epub, html), chapter detection, paragraph-aware splitting, prose statistics, word frequency, formatting lint, export |
+| `ai/` | Model catalog and its validator, prompt templates, story memory, response validation, provider clients |
 | `pricing/` | Cost of a call; roll-ups per split, chapter and manuscript |
 | `budget/` | `BudgetGuard` holds and spends provider money; `UsageLedger` logs each call and charges it in the same transaction |
 | `jobs/` | Job records with idempotency keys; retries with exponential backoff for retryable errors |
 | `strategies/` | How a manuscript is processed (which calls, in what order) |
 | `runs/` | `RunService`: estimate → reserve → jobs → strategy → reconcile → report data |
-| `report/` | Report data model and renderers |
+| `report/` | Report data model and renderers (json, md, html, csv, txt) |
+| `tools/` | Builders for minimal DOCX/EPUB files, used by `scripts/make-samples.js` and tests |
 | `http/`, `cli.js` | Thin adapters over the services |
 
 ## Data model

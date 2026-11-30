@@ -134,6 +134,34 @@ export class RunService {
   }
 
   /**
+   * Lists runs, newest first, with the manuscript title and usage totals.
+   *
+   * @param {{status?: string, manuscriptId?: string, limit?: number}} [filter]
+   * @returns {object[]}
+   */
+  listRuns({ status, manuscriptId, limit = 50 } = {}) {
+    const where = {};
+    if (status) where.status = status;
+    if (manuscriptId) where.manuscriptId = manuscriptId;
+    return this.store.find('runs', where)
+      .sort((a, b) => b.createdAt - a.createdAt || idNumber(b.id) - idNumber(a.id))
+      .slice(0, Math.max(0, limit))
+      .map((run) => ({
+        id: run.id,
+        status: run.status,
+        manuscriptId: run.manuscriptId,
+        manuscriptTitle: this.store.get('manuscripts', run.manuscriptId)?.title ?? null,
+        modelKey: run.modelKey,
+        strategy: run.strategy,
+        estimatedMicros: run.estimatedMicros,
+        actualMicros: run.actualMicros,
+        calls: this.ledger.totalsForRun(run.id).calls,
+        createdAt: run.createdAt,
+        completedAt: run.completedAt,
+      }));
+  }
+
+  /**
    * Builds the report data for a completed run.
    *
    * @param {string} runId
@@ -212,4 +240,8 @@ export class RunService {
       logger: log,
     };
   }
+}
+
+function idNumber(id) {
+  return Number(String(id).match(/(\d+)$/)?.[1] ?? 0);
 }

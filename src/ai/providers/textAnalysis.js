@@ -1,3 +1,5 @@
+import { runStyleChecks } from './styleChecks.js';
+
 const STOPWORDS = new Set(('a an and are as at be been but by for from had has have he her his i in into is it its me my ' +
   'not of on or our she so than that the their them then there they this to up was we were what when which who will with ' +
   'would you your about after again before could every just like only over said some still through under where while ' +
@@ -29,6 +31,8 @@ export function analyzeText(text) {
     ...patternIssue(text, PASSIVE, 3, 'passive-voice', 'Prefer active verbs; show who performs the action.'),
     ...patternIssue(text, FILTER_WORDS, 5, 'filter-words', 'Cut filter verbs and show the sensation directly.'),
   ];
+  const style = runStyleChecks(text, sentences);
+  issues.push(...style.issues);
 
   const penalty = (type) => issues.filter((i) => i.type === type).length;
   const scores = {
@@ -42,7 +46,7 @@ export function analyzeText(text) {
     review: {
       summary: `${words.length} words across ${sentences.length} sentences; ${Math.round(dialogueRatio * 100)}% dialogue. ` +
         (issues.length ? `Main concern: ${issues[0].type.replace('-', ' ')}.` : 'No major concerns.'),
-      strengths: strengths({ avgSentence, dialogueRatio, words, issues }),
+      strengths: strengths({ avgSentence, dialogueRatio, words, issues, readingEase: style.readingEase }),
       issues,
       scores,
     },
@@ -95,12 +99,13 @@ function patternIssue(text, pattern, minimum, type, suggestion) {
   return [{ type, severity: matches.length >= minimum * 2 ? 'medium' : 'low', excerpt: matches.slice(0, 3).join(', '), suggestion }];
 }
 
-function strengths({ avgSentence, dialogueRatio, words, issues }) {
+function strengths({ avgSentence, dialogueRatio, words, issues, readingEase }) {
   const list = [];
   if (avgSentence > 0 && avgSentence < 18) list.push('Sentences are crisp and easy to follow.');
   if (dialogueRatio >= 0.15 && dialogueRatio <= 0.55) list.push('Dialogue carries a healthy share of the scene.');
   const unique = new Set(words.map((w) => w.toLowerCase())).size;
   if (words.length && unique / words.length > 0.55) list.push('Vocabulary is varied.');
+  if (readingEase !== null && readingEase >= 60) list.push('Reads easily: plain words and a comfortable rhythm.');
   if (!issues.length) list.push('Clean prose with no mechanical issues detected.');
   return list.length ? list : ['The passage keeps a clear focus.'];
 }
