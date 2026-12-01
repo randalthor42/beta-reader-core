@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { main } from '../src/cli.js';
+import { createMemoryLogger } from '../src/shared/runtime.js';
 import { createServer } from '../src/http/server.js';
 import { WORDS_PER_MINUTE, manuscriptStats, splitSentences, textStats } from '../src/manuscript/stats.js';
 import { buildDocx } from '../src/tools/documentBuilders.js';
@@ -11,7 +12,7 @@ import { createTestApp, ingestSample, samplePath } from './helpers.js';
 
 async function cli(args) {
   let output = '';
-  const code = await main(args, { stdout: (text) => { output += text; } });
+  const code = await main(args, { stdout: (text) => { output += text; }, logger: createMemoryLogger().logger });
   return { code, output };
 }
 

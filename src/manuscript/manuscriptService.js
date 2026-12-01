@@ -30,13 +30,21 @@ export class ManuscriptService {
    * @throws {ValidationError} for unsafe names, oversized, empty or unsupported files
    */
   ingest({ fileName, content, title }) {
-    const safeName = sanitizeFileName(fileName);
-    const size = typeof content === 'string' ? Buffer.byteLength(content) : content.length;
-    if (size > this.maxBytes) throw new ValidationError(`File is too large (${size} bytes, limit ${this.maxBytes})`);
-
-    const read = this.readers.read(safeName, content);
-    if (!read.text.trim()) throw new ValidationError('Manuscript is empty');
+    const size = typeof content === 'string' ? Buffer.byteLength(content) : content?.length ?? 0;
+    let safeName;
+    let read;
+    try {
+      safeName = sanitizeFileName(fileName);
+      if (size > this.maxBytes) throw new ValidationError(`File is too large (${size} bytes, limit ${this.maxBytes})`);
+      read = this.readers.read(safeName, content);
+      if (!read.text.trim()) throw new ValidationError('Manuscript is empty');
+    } catch (error) {
+      this.logger.warn('manuscript.rejected', { fileName: String(fileName ?? ''), bytes: size, reason: error.message });
+      throw error;
+    }
+    this.logger.debug('manuscript.read', { fileName: safeName, format: read.format, bytes: size, characters: read.text.length });
     const detection = this.detectors.detect(read.text);
+    this.logger.debug('manuscript.detection', { fileName: safeName, candidates: detection.candidates });
 
     const result = this.store.transaction((store) => {
       const manuscript = store.insert('manuscripts', {
@@ -66,7 +74,16 @@ export class ManuscriptService {
       });
       return { manuscript, chapters };
     });
-    this.logger.info('manuscript.ingested', { manuscriptId: result.manuscript.id, chapters: result.chapters.length, detectedBy: detection.detectedBy });
+    if (detection.detectedBy === 'fallback') {
+      this.logger.warn('manuscript.no_chapters_detected', { manuscriptId: result.manuscript.id, fileName: safeName, hint: 'no heading style was recognised; the whole text is one chapter' });
+    }
+    if (result.chapters[0]?.title === 'Front Matter') {
+      this.logger.info('manuscript.front_matter', { manuscriptId: result.manuscript.id, words: result.chapters[0].wordCount });
+    }
+    this.logger.success('manuscript.ingested', {
+      manuscriptId: result.manuscript.id, fileName: safeName, title: result.manuscript.title, format: read.format, words: result.manuscript.wordCount,
+      chapters: result.chapters.length, detectedBy: detection.detectedBy, confidence: Math.round(detection.confidence * 100) / 100,
+    });
     return result;
   }
 
@@ -87,19 +104,26 @@ export class ManuscriptService {
   }
 
   /**
-   * Returns the splits of a manuscript for a model, creating them on first use.
+   * Returns the splits of a manuscript for a model and split budget, creating
+   * them on first use. Each distinct budget (prompt overhead + memory budget)
+   * gets its own split set, so strategies with different budgets never share
+   * splits that would not fit their prompts.
    *
    * @param {string} manuscriptId
    * @param {import('../ai/modelCatalog.js').Model} model
    * @param {{promptOverheadTokens: number, memoryBudgetTokens: number}} budgetOptions
-   * @returns {object[]} splits ordered by globalIndex
+   * @returns {object[]} splits ordered by globalIndex, each with its `maxTokens`
+   * @throws {ValidationError} when the model leaves too little room for text
    */
   prepareSplits(manuscriptId, model, budgetOptions) {
-    const existing = this.store.find('splits', { manuscriptId, modelKey: model.key });
-    if (existing.length) return existing.sort((a, b) => a.globalIndex - b.globalIndex);
+    const maxTokens = computeSplitBudget(model, budgetOptions);
+    const existing = this.getSplits(manuscriptId, model.key, maxTokens);
+    if (existing.length) {
+      this.logger.debug('manuscript.splits_reused', { manuscriptId, modelKey: model.key, splits: existing.length, maxTokens });
+      return existing;
+    }
 
     const manuscript = this.getManuscript(manuscriptId);
-    const maxTokens = computeSplitBudget(model, budgetOptions);
     let globalIndex = 0;
     const splits = this.store.transaction((store) => this.getChapters(manuscriptId).flatMap((chapter) =>
       splitRange(manuscript.text, chapter.startOffset, chapter.endOffset, maxTokens).map((range, orderIndex) =>
@@ -108,6 +132,7 @@ export class ManuscriptService {
           chapterId: chapter.id,
           chapterIndex: chapter.index,
           modelKey: model.key,
+          maxTokens,
           orderIndex,
           globalIndex: globalIndex++,
           startOffset: range.start,
@@ -118,6 +143,19 @@ export class ManuscriptService {
     ));
     this.logger.info('manuscript.split', { manuscriptId, modelKey: model.key, splits: splits.length, maxTokens });
     return splits;
+  }
+
+  /**
+   * Stored splits of one split set. Splits stored before split sets existed
+   * have no `maxTokens` and are found with `maxTokens` undefined.
+   *
+   * @param {string} manuscriptId
+   * @param {string} modelKey
+   * @param {number|undefined} maxTokens
+   * @returns {object[]} ordered by globalIndex
+   */
+  getSplits(manuscriptId, modelKey, maxTokens) {
+    return this.store.find('splits', { manuscriptId, modelKey, maxTokens }).sort((a, b) => a.globalIndex - b.globalIndex);
   }
 
   /**

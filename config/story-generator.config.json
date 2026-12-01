@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "description": "Defaults and tuning for the synthetic story generator (test/support/story). Documented in test/support/story/README.md. Fractions are portions of the book's chapter count; chances are probabilities from 0 to 1.",
+
+  "kits": {
+    "directory": "test/support/story/kits"
+  },
+
+  "defaults": {
+    "seed": 1,
+    "kit": "coastal-gothic",
+    "chapters": 12,
+    "wordsPerChapter": [700, 1100],
+    "oversizedChapters": 0,
+    "oversizeFactor": 3,
+    "cast": 8,
+    "places": 5,
+    "groups": 1,
+    "lore": 2,
+    "motifs": 3,
+    "subplots": 2,
+    "unresolvedSubplots": 1,
+    "plants": 2,
+    "plantGap": null,
+    "reveals": 1,
+    "deaths": 1,
+    "nameCollisions": 1,
+    "sharedNames": 0,
+    "relationships": 2,
+    "arcs": true,
+    "continuityErrors": 0,
+    "povCharacters": 1,
+    "scenesPerChapter": [1, 2],
+    "numbering": "digits",
+    "chapterTitles": true,
+    "tableOfContents": false,
+    "openEnding": false
+  },
+
+  "cli": {
+    "outputDirectory": "data/stories",
+    "format": "txt",
+    "apiUrl": "http://localhost:3000"
+  },
+
+  "ids": {
+    "maxSlugLength": 24
+  },
+
+  "cast": {
+    "importanceTiers": { "major": 0.2, "supporting": 0.5, "minor": 0.8 },
+    "introducedBy": { "major": 0.2, "supporting": 0.5, "other": 0.9 },
+    "presenceChance": { "5": 0.9, "4": 0.6, "3": 0.35, "2": 0.2, "1": 0.05 },
+    "povMinImportance": 4,
+    "actorMinImportance": 3,
+    "actorChance": 0.4
+  },
+
+  "places": {
+    "homeImportance": 5,
+    "topImportance": 4,
+    "introducedBy": 0.7
+  },
+
+  "motifs": {
+    "leading": 2,
+    "leadingImportance": 4,
+    "otherImportance": 3,
+    "echoesPerChapter": [1, 2]
+  },
+
+  "groups": {
+    "importance": 2,
+    "introducedBy": 0.5,
+    "extraMentions": 2
+  },
+
+  "lore": {
+    "importance": 4,
+    "recalls": 2
+  },
+
+  "plants": {
+    "defaultGap": 0.3333333333,
+    "minimumGap": 2,
+    "majorGap": 0.3333333333,
+    "majorImportance": 4,
+    "minorImportance": 3
+  },
+
+  "reveals": {
+    "importance": [3, 4],
+    "window": 0.3333333333
+  },
+
+  "deaths": {
+    "maxImportance": 4,
+    "earliest": 0.5
+  },
+
+  "nameCollisions": {
+    "minImportance": 3
+  },
+
+  "threads": {
+    "main": { "importance": 5, "developingChance": 0.45, "developingEvery": 4, "partnerMinImportance": 4 },
+    "identity": { "importance": 4, "developingChance": 0.5 },
+    "setup": { "importance": 3 },
+    "subplots": {
+      "types": ["sub", "romance", "conflict"],
+      "importanceChoices": [2, 3, 3, 4],
+      "minImportance": 2,
+      "developingChance": 0.4,
+      "maxLength": 0.5
+    },
+    "recallChance": 0.35
+  },
+
+  "relationships": {
+    "minImportance": 3,
+    "changes": [2, 3]
+  },
+
+  "arcs": {
+    "minImportance": 4,
+    "beats": [2, 4]
+  },
+
+  "dialogue": {
+    "maxExchangesPerChapter": 4
+  },
+
+  "continuityErrors": {
+    "kinds": ["dead-character-returns", "changed-detail"]
+  },
+
+  "chapters": {
+    "eventOrder": ["introduceCharacter", "loreStated", "group", "plant", "thread", "recall", "dialogue", "relationship", "arc", "motif", "loreRecalled", "payoff", "death", "reveal"]
+  },
+
+  "prose": {
+    "fillerSentencesPerParagraph": [2, 4],
+    "fillerAfterEventChance": 0.5,
+    "revisitPlaceChance": 0.5,
+    "quoteFirstChance": 0.6,
+    "dialogueBeatChance": 0.3
+  }
+}

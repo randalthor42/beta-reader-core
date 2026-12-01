@@ -55,13 +55,13 @@ export function createRoutes(app) {
 
     route('POST', '/manuscripts/:id/estimate', ({ params, body }) => {
       requireFields(body, ['modelKey']);
-      return { json: app.runs.estimate({ manuscriptId: params.id, modelKey: body.modelKey, strategy: body.strategy }) };
+      return { json: app.runs.estimate({ manuscriptId: params.id, modelKey: body.modelKey, strategy: body.strategy, options: strategyOptions(body) }) };
     }),
 
     route('POST', '/runs', ({ body }) => {
       requireFields(body, ['manuscriptId', 'modelKey']);
-      const run = app.runs.startRun({ manuscriptId: body.manuscriptId, modelKey: body.modelKey, strategy: body.strategy });
-      app.runs.executeRun(run.id).catch((error) => app.logger.error('run.background_error', { runId: run.id, message: error.message }));
+      const run = app.runs.startRun({ manuscriptId: body.manuscriptId, modelKey: body.modelKey, strategy: body.strategy, options: strategyOptions(body) });
+      app.runs.executeRun(run.id).catch((error) => app.logger.danger('run.background_error', { runId: run.id, error }));
       return { status: 202, json: run };
     }),
 
@@ -81,7 +81,15 @@ export function createRoutes(app) {
       const renderer = getRenderer(query.get('format') ?? 'json');
       return { text: renderer.render(app.runs.getReport(params.id)), contentType: renderer.contentType };
     }),
+
+    ...(app.modules ?? []).flatMap((module) => (module.routes?.(app) ?? []).map((r) => route(r.method, r.path, r.handler))),
   ];
+}
+
+function strategyOptions(body) {
+  if (body.options === undefined) return undefined;
+  if (!body.options || typeof body.options !== 'object' || Array.isArray(body.options)) throw new ValidationError('"options" must be an object');
+  return body.options;
 }
 
 function route(method, path, handler) {

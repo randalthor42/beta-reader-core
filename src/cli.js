@@ -4,6 +4,8 @@ import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { DEFAULT_CATALOG_PATH, createApp, createDefaultProviders } from './app.js';
+import { PROJECT_ROOT, loadAppConfig } from './config/appConfig.js';
+import { createLogSystem } from './log/index.js';
 import { formatProblems, validateCatalog } from './ai/catalogValidator.js';
 import { EXPORT_FORMATS, exportManuscript } from './manuscript/exporter.js';
 import { LINT_RULES, lintManuscript } from './manuscript/lint.js';
@@ -33,22 +35,25 @@ Commands:
 
 Options:
   --model <key>        Model key from config/catalog.json
-  --strategy <name>    Processing strategy (default: one-pass-memory)
+  --strategy <name>    Processing strategy (default: one-pass-memory; see GET /strategies)
+  --concurrency <n>    With two-pass-memory: calls in flight at once, extraction included
   --store <path>       ":memory:" (default) or a .json file to persist data
   --format <fmt>       Report format: md | html | json | csv | txt; export: md | txt (default: md)
   --out <path>         Write the report to a file instead of stdout
-  --fail <spec>        Inject mock failures, e.g. 2:3:rate_limit (repeatable)
+  --fail <spec>        Inject mock failures, e.g. 2:3:rate_limit or 2:1:timeout:extract (repeatable)
   --retry-delay <ms>   Base retry delay in ms (default: 0 in the CLI)
   --status <status>    With runs: only runs in this status (queued, running, completed, failed)
   --limit <n>          With runs or words: show at most n rows (default: 20)
   --json               With runs, budgets, stats, lint and words: print JSON instead of a table
   --rule <id>          With lint: only run this rule (repeatable). Rules: ${LINT_RULES.map((r) => r.id).join(', ')}
   --numbered           With export: number the chapter headings
+  --verbose            Print warnings and errors from the log as they happen (default: a one-line count at the end)
   --help               Show this help`;
 
 const OPTIONS = {
   model: { type: 'string' },
   strategy: { type: 'string', default: 'one-pass-memory' },
+  concurrency: { type: 'string' },
   store: { type: 'string', default: ':memory:' },
   format: { type: 'string', default: 'md' },
   out: { type: 'string' },
@@ -59,17 +64,24 @@ const OPTIONS = {
   json: { type: 'boolean', default: false },
   rule: { type: 'string', multiple: true, default: [] },
   numbered: { type: 'boolean', default: false },
+  verbose: { type: 'boolean', default: false },
   help: { type: 'boolean', default: false },
 };
 
 /**
  * Runs the CLI.
  *
+ * Log entries go to the rotating log files as configured. Entries the log
+ * would echo to the terminal (warnings and errors by default) are printed
+ * only with --verbose; otherwise one line at the end says how many there were
+ * and how to read them.
+ *
  * @param {string[]} argv arguments without the node binary and script path
- * @param {{stdout?: (text: string) => void}} [io]
+ * @param {{stdout?: (text: string) => void, stderr?: (text: string) => void, logger?: import('./shared/runtime.js').Logger, appConfig?: string|object}} [io]
+ *   `logger` replaces the log system (tests pass an in-memory one); `appConfig` overrides config/app.config.json
  * @returns {Promise<number>} exit code
  */
-export async function main(argv, { stdout = (text) => process.stdout.write(text) } = {}) {
+export async function main(argv, { stdout = (text) => process.stdout.write(text), stderr = (text) => process.stderr.write(text), logger, appConfig } = {}) {
   const { values, positionals } = parseArgs({ args: argv, options: OPTIONS, allowPositionals: true });
   const [command, target] = positionals;
   if (values.help || !command) {
@@ -82,12 +94,44 @@ export async function main(argv, { stdout = (text) => process.stdout.write(text)
 `));
   }
 
+  const held = { warn: 0, danger: 0, channels: new Set(), unfiled: 0 };
+  const logConfig = logger ? null : loadAppConfig(appConfig).components.log;
+  const log = logConfig && createLogSystem(logConfig, {
+    root: PROJECT_ROOT,
+    stderr,
+    echo: values.verbose ? stderr : (_, level, channel) => {
+      held[level === 'danger' ? 'danger' : 'warn'] += 1;
+      held.channels.add(channel);
+      if (!log.channels().find((c) => c.name === channel)?.levels.includes(level)) held.unfiled += 1;
+    },
+  });
   const app = createApp({
+    logger,
+    ...(log && { log }),
     store: createStore(values.store),
     providers: createDefaultProviders({ failures: parseFailureSpecs(values.fail) }),
     retry: { baseDelayMs: Number(values['retry-delay']) },
   });
+  try {
+    return await runCommand(app, { command, target, values, stdout });
+  } finally {
+    if (held.warn + held.danger) stderr(`${heldSummary(held)}\n`);
+  }
+}
+
+/** The line the CLI prints instead of the warnings and errors it held back. */
+function heldSummary(held) {
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const what = [held.danger && plural(held.danger, 'error'), held.warn && plural(held.warn, 'warning')].filter(Boolean).join(' and ');
+  const read = [...held.channels].map((channel) => `npm run logs -- show ${channel} --level warn,danger`).join(' · ');
+  return held.unfiled
+    ? `${what} held back (not all are written to log files): rerun with --verbose to see them`
+    : `${what} logged. Read them: ${read} (or rerun with --verbose)`;
+}
+
+async function runCommand(app, { command, target, values, stdout }) {
   const print = (line = '') => stdout(`${line}\n`);
+  app.logger.info('cli.command', { command, target: target ?? null, model: values.model ?? null, strategy: values.strategy });
 
   if (command === 'models') {
     for (const model of app.catalog.listModels({ status: 'active' })) {
@@ -214,11 +258,12 @@ export async function main(argv, { stdout = (text) => process.stdout.write(text)
   requireValue(values.model, '--model');
   const { manuscript, chapters } = app.manuscripts.ingest({ fileName: basename(target), content: readFileSync(target) });
   const request = { manuscriptId: manuscript.id, modelKey: values.model, strategy: values.strategy };
+  if (values.concurrency !== undefined) request.options = { concurrency: Number(values.concurrency) };
 
   if (command === 'inspect') {
     const estimate = app.runs.estimate(request);
     print(`${manuscript.title}: ${manuscript.wordCount} words, detected by ${manuscript.detectedBy} (confidence ${manuscript.detectionConfidence.toFixed(2)})`);
-    const splits = app.store.find('splits', { manuscriptId: manuscript.id, modelKey: values.model });
+    const splits = app.manuscripts.getSplits(manuscript.id, values.model, estimate.splitTokens);
     for (const chapter of chapters) {
       const parts = splits.filter((s) => s.chapterId === chapter.id);
       print(`  [${chapter.index}] ${chapter.title} · ${chapter.wordCount} words · ${parts.length} split(s): ${parts.map((s) => s.tokenCount).join(', ')} tokens`);
@@ -296,6 +341,8 @@ function requireValue(value, name) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  // Output piped into a command that stops reading early (e.g. "| head") is a normal end, not a crash.
+  process.stdout.on('error', (error) => { if (error.code === 'EPIPE') process.exit(process.exitCode ?? 0); else throw error; });
   main(process.argv.slice(2))
     .then((code) => { process.exitCode = code; })
     .catch((error) => {

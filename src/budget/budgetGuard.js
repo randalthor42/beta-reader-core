@@ -75,13 +75,14 @@ export class BudgetGuard {
     return this.store.transaction((store) => {
       const { available } = this.getBalance(providerKey);
       if (amount > available) {
+        this.logger.warn('budget.insufficient', { providerKey, runId, requested: amount, available });
         throw new BudgetError(`Provider ${providerKey} cannot cover this request`, { providerKey, requested: amount, available });
       }
       const now = this.clock.now();
       const reservation = store.insert('reservations', {
         providerKey, runId, amount, spent: 0, status: 'held', createdAt: now, expiresAt: now + ttlMs, closedAt: null,
       });
-      this.logger.info('budget.reserved', { reservationId: reservation.id, providerKey, amount });
+      this.logger.info('budget.reserved', { reservationId: reservation.id, providerKey, runId, amount, availableAfter: available - amount });
       return reservation;
     });
   }
@@ -103,6 +104,7 @@ export class BudgetGuard {
       const budget = store.require('budgets', reservation.providerKey);
       store.update('budgets', budget.id, { remaining: budget.remaining - micros, updatedAt: this.clock.now() });
       const spent = reservation.spent + micros;
+      this.logger.debug('budget.charged', { reservationId, providerKey: reservation.providerKey, micros, spent, remaining: budget.remaining - micros });
       if (spent > reservation.amount) {
         this.logger.warn('budget.overrun', { reservationId, amount: reservation.amount, spent });
       }

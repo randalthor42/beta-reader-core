@@ -30,14 +30,21 @@ export function sleep(ms) {
   return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
 }
 
-const LEVELS = { debug: 10, info: 20, warn: 30, error: 40, silent: 99 };
+const LEVELS = { debug: 10, info: 20, success: 25, warn: 30, danger: 40, silent: 99 };
 
 /**
+ * The logger every module receives. `error` is an alias of `danger`, kept so
+ * callers written before the `danger` level keep working. The log component
+ * (src/log/) provides loggers with the same interface that also write to
+ * rotating files.
+ *
  * @typedef {object} Logger
  * @property {(event: string, data?: object) => void} debug
  * @property {(event: string, data?: object) => void} info
+ * @property {(event: string, data?: object) => void} success
  * @property {(event: string, data?: object) => void} warn
- * @property {(event: string, data?: object) => void} error
+ * @property {(event: string, data?: object) => void} danger
+ * @property {(event: string, data?: object) => void} error alias of danger
  * @property {(bindings: object) => Logger} child
  */
 
@@ -57,8 +64,10 @@ export function createLogger({ level = 'info', sink, bindings = {}, clock = syst
   return {
     debug: log('debug'),
     info: log('info'),
+    success: log('success'),
     warn: log('warn'),
-    error: log('error'),
+    danger: log('danger'),
+    error: log('danger'),
     child: (extra) => createLogger({ level, sink: write, bindings: { ...bindings, ...extra }, clock }),
   };
 }

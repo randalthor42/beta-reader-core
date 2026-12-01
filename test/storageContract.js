@@ -69,6 +69,46 @@ export function runStoreContract(name, createStore) {
       assert.equal(store.find('reservations').length, 0);
     });
 
+    it('lets modules define their own collections', () => {
+      const store = createStore();
+      assert.throws(() => store.insert('notes', { text: 'x' }), /Unknown collection: notes/);
+      store.defineCollection('notes', 'note');
+      store.defineCollection('notes', 'note');
+      assert.equal(store.insert('notes', { text: 'x' }).id, 'note_0001');
+      assert.deepEqual(store.find('notes').map((n) => n.text), ['x']);
+      assert.throws(() => store.defineCollection('notes', 'nte'), ConflictError);
+      assert.throws(() => store.defineCollection('others', 'run'), /Prefix run is already used by runs/);
+    });
+
+    it('rolls back writes to module collections too', () => {
+      const store = createStore();
+      store.defineCollection('notes', 'note');
+      store.insert('notes', { text: 'kept' });
+      assert.throws(() => store.transaction((tx) => {
+        tx.insert('notes', { text: 'lost' });
+        throw new Error('boom');
+      }), /boom/);
+      assert.deepEqual(store.find('notes').map((n) => n.text), ['kept']);
+    });
+
+    it('rolls back removals, updates, id counters and a failing nested transaction', () => {
+      const store = createStore();
+      const a = store.insert('runs', { status: 'queued' });
+      const b = store.insert('runs', { status: 'queued' });
+      assert.throws(() => store.transaction((tx) => {
+        tx.remove('runs', a.id);
+        tx.update('runs', b.id, { status: 'running' });
+        tx.insert('runs', { status: 'queued' });
+        tx.transaction((inner) => {
+          inner.insert('jobs', { runId: b.id });
+          throw new Error('inner boom');
+        });
+      }), /inner boom/);
+      assert.deepEqual(store.find('runs').map((r) => [r.id, r.status]), [[a.id, 'queued'], [b.id, 'queued']]);
+      assert.equal(store.find('jobs').length, 0);
+      assert.equal(store.insert('runs', { status: 'queued' }).id, 'run_0003', 'ids continue as if the transaction never ran');
+    });
+
     it('commits nested transactions with the outer one', () => {
       const store = createStore();
       const result = store.transaction((tx) => tx.transaction((inner) => inner.insert('runs', { status: 'queued' })));

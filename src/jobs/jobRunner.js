@@ -41,6 +41,7 @@ export class JobRunner {
    * @returns {object[]} job records
    */
   createJobs(runId, splits, pass) {
+    this.logger.debug('jobs.created', { runId, pass, count: splits.length });
     return this.store.transaction((store) => splits.map((split) => store.insert('jobs', {
       runId,
       splitId: split.id,
@@ -76,23 +77,30 @@ export class JobRunner {
   async execute(jobId, work) {
     let job = this.store.require('jobs', jobId);
     if (job.status === 'succeeded') {
-      this.logger.debug('job.skipped', { jobId, idempotencyKey: job.idempotencyKey });
+      this.logger.debug('job.skipped', { jobId, runId: job.runId, pass: job.pass, idempotencyKey: job.idempotencyKey });
       return { skipped: true };
     }
+    const about = { jobId, runId: job.runId, pass: job.pass, splitId: job.splitId };
     for (let attempt = job.attempts + 1; ; attempt += 1) {
       job = this.store.update('jobs', jobId, { status: 'running', attempts: attempt });
+      const started = this.clock.now();
+      this.logger.debug('job.started', { ...about, attempt });
       try {
         const value = await work(job, attempt);
         this.store.update('jobs', jobId, { status: 'succeeded', lastError: null, completedAt: this.clock.now() });
-        this.logger.info('job.succeeded', { jobId, attempt });
+        this.logger.success('job.succeeded', { ...about, attempt, ms: this.clock.now() - started });
         return { skipped: false, value };
       } catch (error) {
         const lastError = { code: error.code ?? 'INTERNAL', kind: error.kind ?? null, message: error.message };
         const willRetry = error.retryable === true && attempt < this.retry.maxAttempts;
         this.store.update('jobs', jobId, { status: willRetry ? 'pending' : 'failed', lastError });
-        this.logger.warn('job.attempt_failed', { jobId, attempt, willRetry, ...lastError });
-        if (!willRetry) throw error;
-        await this.sleep(backoffDelay(attempt, this.retry));
+        const delay = willRetry ? backoffDelay(attempt, this.retry) : null;
+        this.logger.warn('job.attempt_failed', { ...about, attempt, willRetry, retryInMs: delay, ...lastError });
+        if (!willRetry) {
+          this.logger.danger('job.failed', { ...about, attempts: attempt, ...lastError });
+          throw error;
+        }
+        await this.sleep(delay);
       }
     }
   }

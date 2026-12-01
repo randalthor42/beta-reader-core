@@ -116,4 +116,13 @@ describe('integration with the mock reviewer', () => {
     assert.ok(runStyleChecks(text, repeat('The dog ran to the old red barn and sat down.', 6)).readingEase > 80);
     assert.ok(analyzeText(text).review.strengths.some((s) => s.startsWith('Reads easily')));
   });
+
+  it('ends a sentence at a paragraph break, so a heading is not counted into the first sentence', () => {
+    const sentence = `The stranger arrived ${repeat('and waited', 22).join(' ')}.`;
+    const { review } = analyzeText(`Chapter Three: The Cartographer's Daughter\n\n${sentence}`);
+    const long = review.issues.find((i) => i.type === 'long-sentence');
+    assert.match(long.excerpt, /^The stranger arrived/);
+    assert.match(long.suggestion, /runs 47 words/);
+    assert.match(review.summary, /across 2 sentences/);
+  });
 });

@@ -1,4 +1,5 @@
-import { countWords } from '../../shared/text.js';
+import { countWords, titleKey } from '../../shared/text.js';
+import { PAGE_SUFFIX, TOC_HEADER } from './tocDetector.js';
 
 /**
  * @typedef {object} Heading
@@ -71,7 +72,7 @@ export class DetectorRegistry {
     const sorted = [...headings].sort((a, b) => a.start - b.start).filter((h, i, all) => i === 0 || h.start !== all[i - 1].start);
     const chapters = [];
     const leading = text.slice(0, sorted[0].start);
-    if (countWords(leading) >= this.minFrontMatterWords) {
+    if (frontMatterWords(leading, sorted) >= this.minFrontMatterWords) {
       chapters.push({ title: 'Front Matter', start: 0, end: sorted[0].start });
     }
     sorted.forEach((heading, i) => {
@@ -79,4 +80,28 @@ export class DetectorRegistry {
     });
     return chapters.map((chapter, index) => ({ index, ...chapter }));
   }
+}
+
+/**
+ * Words of the text before the first heading that are not a table of
+ * contents: the "Contents" line and lines naming a detected heading (with or
+ * without a page number) do not count, so a long contents list alone never
+ * becomes a "Front Matter" chapter.
+ *
+ * @param {string} leading text before the first heading
+ * @param {Heading[]} headings
+ * @returns {number}
+ */
+function frontMatterWords(leading, headings) {
+  const norm = (value) => titleKey(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const keys = headings.map((h) => norm(h.title)).filter(Boolean);
+  const names = (line) => {
+    const key = norm(line.replace(PAGE_SUFFIX, ''));
+    // An entry may be the full heading, its title only ("The Salt Ledger"), or its number only ("Chapter 1").
+    return key.length >= 3 && keys.some((k) => k === key || k.endsWith(` ${key}`) || k.startsWith(`${key} `));
+  };
+  return leading.split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !TOC_HEADER.test(line) && !names(line))
+    .reduce((sum, line) => sum + countWords(line), 0);
 }

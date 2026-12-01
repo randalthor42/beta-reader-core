@@ -12,10 +12,18 @@
     "beta-reader": "src/cli.js"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node scripts/test.js all",
+    "test:services": "node scripts/test.js services",
+    "test:api": "node scripts/test.js api",
     "start": "node src/http/server.js",
     "cli": "node src/cli.js",
     "samples": "node scripts/make-samples.js",
-    "samples:check": "node scripts/make-samples.js --check"
+    "samples:check": "node scripts/make-samples.js --check",
+    "story": "node scripts/make-story.js",
+    "story:http": "node scripts/make-story.js --http",
+    "simulate": "node scripts/simulate.js",
+    "simulate:http": "node scripts/simulate.js --http",
+    "logs": "node scripts/logs.js",
+    "logs:demo": "node scripts/logs.js demo"
   }
 }

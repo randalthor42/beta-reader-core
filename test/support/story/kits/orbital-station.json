@@ -1,0 +1,861 @@
+{
+  "name": "orbital-station",
+  "description": "A failing mining station at the edge of a gas giant, its crew and what the old logs hide.",
+  "language": "en",
+  "quotes": [
+    "\"",
+    "\""
+  ],
+  "sceneBreak": "#",
+  "headings": {
+    "chapterLabel": "Chapter",
+    "contentsLabel": "Contents",
+    "numberWords": [
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen",
+      "Twenty",
+      "Twenty-One",
+      "Twenty-Two",
+      "Twenty-Three",
+      "Twenty-Four",
+      "Twenty-Five",
+      "Twenty-Six",
+      "Twenty-Seven",
+      "Twenty-Eight",
+      "Twenty-Nine",
+      "Thirty",
+      "Thirty-One",
+      "Thirty-Two",
+      "Thirty-Three",
+      "Thirty-Four",
+      "Thirty-Five",
+      "Thirty-Six",
+      "Thirty-Seven",
+      "Thirty-Eight",
+      "Thirty-Nine",
+      "Forty",
+      "Forty-One",
+      "Forty-Two",
+      "Forty-Three",
+      "Forty-Four",
+      "Forty-Five",
+      "Forty-Six",
+      "Forty-Seven",
+      "Forty-Eight",
+      "Forty-Nine",
+      "Fifty",
+      "Fifty-One",
+      "Fifty-Two",
+      "Fifty-Three",
+      "Fifty-Four",
+      "Fifty-Five",
+      "Fifty-Six",
+      "Fifty-Seven",
+      "Fifty-Eight",
+      "Fifty-Nine",
+      "Sixty",
+      "Sixty-One",
+      "Sixty-Two",
+      "Sixty-Three",
+      "Sixty-Four",
+      "Sixty-Five",
+      "Sixty-Six",
+      "Sixty-Seven",
+      "Sixty-Eight",
+      "Sixty-Nine",
+      "Seventy",
+      "Seventy-One",
+      "Seventy-Two",
+      "Seventy-Three",
+      "Seventy-Four",
+      "Seventy-Five",
+      "Seventy-Six",
+      "Seventy-Seven",
+      "Seventy-Eight",
+      "Seventy-Nine",
+      "Eighty",
+      "Eighty-One",
+      "Eighty-Two",
+      "Eighty-Three",
+      "Eighty-Four",
+      "Eighty-Five",
+      "Eighty-Six",
+      "Eighty-Seven",
+      "Eighty-Eight",
+      "Eighty-Nine",
+      "Ninety",
+      "Ninety-One",
+      "Ninety-Two",
+      "Ninety-Three",
+      "Ninety-Four",
+      "Ninety-Five",
+      "Ninety-Six",
+      "Ninety-Seven",
+      "Ninety-Eight",
+      "Ninety-Nine",
+      "One Hundred"
+    ],
+    "articles": [
+      "the",
+      "a",
+      "an"
+    ],
+    "lowercaseInTitles": [
+      "a",
+      "an",
+      "the",
+      "of",
+      "and",
+      "at",
+      "in",
+      "on",
+      "to",
+      "for",
+      "by",
+      "under"
+    ]
+  },
+  "pronouns": {
+    "she": {
+      "subject": "she",
+      "object": "her",
+      "possessive": "her",
+      "reflexive": "herself"
+    },
+    "he": {
+      "subject": "he",
+      "object": "him",
+      "possessive": "his",
+      "reflexive": "himself"
+    },
+    "they": {
+      "subject": "they",
+      "object": "them",
+      "possessive": "their",
+      "reflexive": "themself"
+    }
+  },
+  "names": {
+    "given": {
+      "she": [
+        "Anneke",
+        "Yusra",
+        "Kalinda",
+        "Ostara",
+        "Pell",
+        "Runa",
+        "Soledad",
+        "Tavi",
+        "Ilse",
+        "Marisol",
+        "Niamh",
+        "Oksana",
+        "Priya",
+        "Rhiannon",
+        "Saoirse",
+        "Talia",
+        "Ulla",
+        "Vesna",
+        "Xiadani",
+        "Zofia"
+      ],
+      "he": [
+        "Bastian",
+        "Caspian",
+        "Dariusz",
+        "Emeka",
+        "Florin",
+        "Gunnar",
+        "Hideo",
+        "Ilario",
+        "Joaquin",
+        "Kofi",
+        "Lazlo",
+        "Mattias",
+        "Nikolai",
+        "Osric",
+        "Radek",
+        "Stellan",
+        "Teodor",
+        "Vikram",
+        "Wendell",
+        "Zoran"
+      ],
+      "they": [
+        "Wren",
+        "Ridley",
+        "Sasha",
+        "Tenzin",
+        "Jules",
+        "Noor",
+        "Arin",
+        "Onyx"
+      ]
+    },
+    "family": [
+      "Okonkwo",
+      "Vasquez-Lind",
+      "Halvorsen",
+      "Ibarra",
+      "Nakashima",
+      "Petrova",
+      "Achterberg",
+      "Mbeki",
+      "Castellanos",
+      "Dreyfus",
+      "Eklund",
+      "Fairweather",
+      "Gallagher",
+      "Haddad",
+      "Ivanova",
+      "Jovanovic",
+      "Kowalczyk",
+      "Lindqvist",
+      "Moreau",
+      "Novak",
+      "Osei",
+      "Quispe",
+      "Rasmussen",
+      "Sato"
+    ]
+  },
+  "roles": [
+    "station commander",
+    "reactor engineer",
+    "hydroponics tech",
+    "docking chief",
+    "medic",
+    "cargo master",
+    "navigator",
+    "comms officer",
+    "mining foreman",
+    "xenogeologist",
+    "quartermaster",
+    "security chief",
+    "archivist",
+    "shuttle pilot",
+    "life-support tech",
+    "company auditor",
+    "chaplain",
+    "cook",
+    "drone wrangler",
+    "data clerk"
+  ],
+  "traits": [
+    "meticulous",
+    "jumpy",
+    "dry",
+    "fearless",
+    "weary",
+    "ambitious",
+    "soft-spoken",
+    "blunt",
+    "paranoid",
+    "cheerful",
+    "cold",
+    "loyal",
+    "evasive",
+    "brilliant",
+    "stubborn",
+    "gentle"
+  ],
+  "colours": [
+    "grey",
+    "orange",
+    "company-blue",
+    "scorched",
+    "patched",
+    "white",
+    "black",
+    "olive"
+  ],
+  "aliases": [
+    "the passenger in the {colour} suit",
+    "the {trait} contractor",
+    "the voice on channel nine",
+    "the one who came up on the ore shuttle",
+    "the crew member nobody had rostered"
+  ],
+  "places": {
+    "prefixes": [
+      "Ring",
+      "Deck",
+      "Spoke",
+      "Core",
+      "Hab",
+      "Bay",
+      "Node",
+      "Shaft",
+      "Arc",
+      "Vault"
+    ],
+    "suffixes": [
+      " Seven",
+      " Nine",
+      " Four",
+      " Twelve",
+      " Alpha",
+      " Kestrel",
+      " Tamsin",
+      " Omega",
+      " Drift",
+      " Low"
+    ],
+    "types": [
+      {
+        "type": "docking ring",
+        "features": [
+          "the airlock cycler",
+          "the cargo clamps",
+          "the viewing blister",
+          "the customs scanner"
+        ]
+      },
+      {
+        "type": "reactor deck",
+        "features": [
+          "the coolant manifold",
+          "the dosimeter board",
+          "the shielding wall",
+          "the control pit"
+        ]
+      },
+      {
+        "type": "hydroponics bay",
+        "features": [
+          "the grow racks",
+          "the misting lines",
+          "the nutrient tanks",
+          "the grow lamps"
+        ]
+      },
+      {
+        "type": "mess hall",
+        "features": [
+          "the long tables",
+          "the coffee urn",
+          "the notice board",
+          "the galley hatch"
+        ]
+      },
+      {
+        "type": "medical bay",
+        "features": [
+          "the scanner bed",
+          "the drug locker",
+          "the quarantine door",
+          "the triage screen"
+        ]
+      },
+      {
+        "type": "observation deck",
+        "features": [
+          "the long window",
+          "the star charts",
+          "the worn benches",
+          "the telescope mount"
+        ]
+      },
+      {
+        "type": "ore processing hall",
+        "features": [
+          "the crusher",
+          "the conveyor",
+          "the slag chutes",
+          "the assay bench"
+        ]
+      },
+      {
+        "type": "records vault",
+        "features": [
+          "the data stacks",
+          "the sealed terminals",
+          "the archive index",
+          "the cold racks"
+        ]
+      }
+    ]
+  },
+  "items": {
+    "materials": [
+      "titanium",
+      "ceramic",
+      "carbon",
+      "copper",
+      "glass",
+      "plastic",
+      "steel",
+      "quartz",
+      "graphene",
+      "lead"
+    ],
+    "nouns": [
+      "access card",
+      "data chip",
+      "pressure seal",
+      "sample vial",
+      "signal beacon",
+      "keycode",
+      "wristband",
+      "rebreather",
+      "hand scanner",
+      "logbook",
+      "locket",
+      "tool kit",
+      "badge",
+      "drone core",
+      "map slate"
+    ],
+    "details": [
+      "with a cracked casing",
+      "stamped with an old company logo",
+      "that still held a charge",
+      "with someone else's name on it",
+      "wrapped in insulation tape",
+      "older than the station",
+      "scratched with a tally of days",
+      "that hummed when held close",
+      "with its serial number filed away",
+      "still sealed in its packet"
+    ]
+  },
+  "groups": [
+    "the night shift",
+    "the {family} contractors",
+    "the company board",
+    "the union local",
+    "the {place} crew",
+    "the salvage guild"
+  ],
+  "lore": [
+    {
+      "name": "the Oxygen Rule",
+      "rule": "nobody sleeps in a section with a failing seal, no matter who gives the order"
+    },
+    {
+      "name": "the Quiet Hour",
+      "rule": "once a shift, every radio on the station goes silent for one hour"
+    },
+    {
+      "name": "the Company Clause",
+      "rule": "anything found below {place} belongs to the company, not the finder"
+    },
+    {
+      "name": "the Last Log",
+      "rule": "the final entry of anyone lost is read aloud in the mess and then sealed"
+    },
+    {
+      "name": "the Drift Law",
+      "rule": "an unanswered ship is given three hails and then treated as wreckage"
+    },
+    {
+      "name": "the Ring Watch",
+      "rule": "someone must always be awake in the docking ring"
+    }
+  ],
+  "motifs": {
+    "words": [
+      "static",
+      "light",
+      "dust",
+      "silence",
+      "cold",
+      "rust",
+      "signal",
+      "hope",
+      "glass",
+      "gravity"
+    ],
+    "nameable": [
+      "light",
+      "hope",
+      "dust"
+    ]
+  },
+  "relationships": {
+    "allies": [
+      "{a} and {b} shook on it in the corridor, where the cameras could not see.",
+      "From then on {b} covered {a}'s shifts without being asked."
+    ],
+    "rivals": [
+      "{a} started logging everything {b} said.",
+      "Nobody on the deck missed the way {a} and {b} stopped talking in the mess."
+    ],
+    "friends": [
+      "{b} saved {a} a seat in the mess, and {a} took it.",
+      "{a} and {b} stayed up past shift change, trading stories about home."
+    ],
+    "estranged": [
+      "{a} changed {a.possessive} door code and did not tell {b}.",
+      "{b} asked to be moved to another shift, away from {a}."
+    ],
+    "wary": [
+      "{a} kept one hand near the panic button whenever {b} came in.",
+      "{b} watched {a} with the careful politeness of an auditor."
+    ],
+    "trusting": [
+      "{a} gave {b} the override code, and that settled it.",
+      "{b} told {a} about the missing crates, and {a} believed every word."
+    ]
+  },
+  "arcs": [
+    "{a} stopped following procedure for its own sake.",
+    "{a} admitted that {a.subject} had signed on to run away.",
+    "For the first time {a} disobeyed a direct order, and meant it.",
+    "{a} realised that the company had never been on {a.possessive} side.",
+    "{a} let {a.reflexive} be afraid, and found it made {a.object} braver.",
+    "{a} understood what {a.possessive} silence had cost the rest of the crew.",
+    "{a} chose the station over the shuttle home."
+  ],
+  "threads": {
+    "questions": {
+      "main": [
+        "Can {a} keep {place} running until the relief ship arrives?",
+        "Will {a} find out what really happened on {place} before the company does?",
+        "Can {a} stop what {b} set in motion?"
+      ],
+      "sub": [
+        "Will {a} forgive {b}?",
+        "What does {b} owe {group}?",
+        "Will {a} take the next shuttle out?"
+      ],
+      "romance": [
+        "Will {a} and {b} admit what they feel before rotation ends?",
+        "Can {a} and {b} make it work across opposite shifts?"
+      ],
+      "conflict": [
+        "Who will run {place} when {a} and {b} finally split the crew?",
+        "Will {group} turn on {a}?"
+      ],
+      "identity": [
+        "Who is {alias}?",
+        "What is {alias} doing on {place}?"
+      ],
+      "setup": [
+        "What is the {item} for?",
+        "Why was the {item} left in {place}?"
+      ]
+    },
+    "beats": {
+      "hinted": [
+        "Something about it nagged at {pov}, a fault light that would not clear.",
+        "{pov} logged it and said nothing, but the question stayed: {question}"
+      ],
+      "open": [
+        "By the next shift everybody was asking the same thing: {question}",
+        "{a} put it on the open channel at last: {question}"
+      ],
+      "developing": [
+        "{a} came back from the lower decks with news nobody wanted.",
+        "It was not an answer, but {a} had narrowed it down.",
+        "Every log {a} pulled made the picture stranger.",
+        "{pov} and {a} went through the records again, and something did not add up."
+      ],
+      "resolved": [
+        "In the end {a} was the one who said it, flat and certain, and it was true.",
+        "It was finished, and {a} felt the whole station breathe out: {question}",
+        "The answer had been in the logs all along, and {a} finally read it."
+      ]
+    },
+    "recall": [
+      "{pov} kept coming back to the same question: {question}",
+      "Nobody on the deck would say it, but everyone was thinking it: {question}",
+      "Between checklists the question came back to {pov}: {question}",
+      "{pov} had no answer yet, only the question: {question}"
+    ]
+  },
+  "templates": {
+    "opening": [
+      "It was {time} on {place}, and {weather}.",
+      "{pov} reported to {place} {time}, when {weather}.",
+      "{time}, {weather}, and {pov} was already on shift in {place}.",
+      "By {time} all of {place} smelled of {smell}."
+    ],
+    "introduceCharacter": [
+      "{a} was the {a.role}, {a.trait} and impossible to rattle.",
+      "{pov} met {a} in {place}: the {a.role}, {a.trait}, with a tablet that never left {a.possessive} hand.",
+      "Everyone on {place} knew {a}, the {a.trait} {a.role}, and most of them owed {a.object} a favour."
+    ],
+    "introduceStranger": [
+      "{pov} noticed {a} for the first time in {place}, standing where nobody was meant to stand.",
+      "Nobody on {place} could say when {a} had come aboard.",
+      "At the back of the briefing stood {a}, watching {pov} and nobody else."
+    ],
+    "introducePlace": [
+      "{place} was the {place.type} that had been patched so often nobody remembered the original layout, all {place.feature} and warning tape.",
+      "{pov} had not been down to {place} since training; the {place.type} felt smaller now, though {place.feature} was exactly as {pov} remembered.",
+      "They called it {place}, the {place.type} at the far end of the spoke, and nothing in it had been upgraded in twenty years."
+    ],
+    "revisitPlace": [
+      "Back in {place}, {pov} went straight to {place.feature}.",
+      "{place} was quieter than it should have been.",
+      "{pov} returned to {place} with the feeling of being watched."
+    ],
+    "plant": [
+      "{a} found the {item} {item.detail} jammed behind {place.feature} and pocketed it without a word.",
+      "In the clutter of {place}, {a} turned up the {item} {item.detail} and went very still.",
+      "The {item} {item.detail} sat on the console in {place} as if someone had left it for {a}."
+    ],
+    "payoff": [
+      "{a} pulled out the {item} {item.detail}, the one that had waited all this time, and finally understood what it was for.",
+      "It was the {item} {item.detail} that got them through, and {a} nearly laughed to see it again.",
+      "{a} remembered the {item} {item.detail}, went back for it, and everything changed."
+    ],
+    "reveal": [
+      "{alias} finally gave a name, and it was {name}.",
+      "When {pov} asked a third time, {alias} answered: {name}.",
+      "The truth came out at last: {alias} had been {name} all along."
+    ],
+    "death": [
+      "{a} was found at shift change in {place}, and the alarm never sounded.",
+      "They brought {a} back from {place} in a sealed bag.",
+      "By the next shift {a} was gone, lost in {place}, and the station log recorded it in one line."
+    ],
+    "loreStated": [
+      "{pov} had trained under {lore}: {rule}.",
+      "Everyone on {place} kept {lore}, and it was simple: {rule}.",
+      "{pov} remembered {lore}, the oldest rule on the station: {rule}."
+    ],
+    "loreRecalled": [
+      "{pov} thought of {lore} and kept moving.",
+      "Nobody had broken {lore} in years, and {pov} was not going to be the first.",
+      "It came down, again, to {lore}."
+    ],
+    "group": [
+      "{a} had been with {group} since {a.possessive} first rotation.",
+      "{group} met after shift, and {a} was there for all of it.",
+      "A message came from {group}, and {a} did not like it."
+    ],
+    "motif": [
+      "There was {motif} in everything that shift.",
+      "It always came back to {motif}, {pov} thought.",
+      "{pov} could not remember a rotation with so much {motif} in it.",
+      "Even in {place} there was no escaping {motif}."
+    ],
+    "filler": [
+      "Outside the viewport, {weather}.",
+      "{pov} listened to {sound} and tried not to think.",
+      "The air in {place} tasted of {smell}.",
+      "Somewhere below, {sound} went on and on.",
+      "{pov} zipped {pov.possessive} jacket and watched {sight}.",
+      "For a while nobody spoke, and {sound} filled the silence.",
+      "{pov} checked {pov.possessive} oxygen readout out of habit.",
+      "The lights flickered, and {sight} seemed to move with them.",
+      "There were checklists to run, and {pov} ran them slowly.",
+      "Something near {place.feature} ticked as it cooled.",
+      "{pov} had learned long ago that waiting was most of the job.",
+      "It was easy, on {place}, to forget that the rest of the system existed.",
+      "Every sound carried: {sound}, a hatch somewhere, a voice.",
+      "{pov} caught the smell of {smell} and was, for a moment, back on the surface.",
+      "Nothing moved except {sight}.",
+      "{pov} made coffee that went cold before {pov.subject} remembered it.",
+      "The hours dragged, the way they do before something breaks.",
+      "{pov} sat by {place.feature} and let {pov.possessive} thoughts drift.",
+      "{pov} typed a few lines into {pov.possessive} log and deleted them.",
+      "Someone had left a work lamp burning by {place.feature}.",
+      "{pov} walked the length of {place} and back again, for no reason at all.",
+      "From the viewport {pov} could see {sight}.",
+      "It was the kind of shift that made people speak quietly.",
+      "The cold got into everything: the walls, the food, the bones.",
+      "{pov} did not sleep much that cycle.",
+      "A cargo drone drifted past the viewport and was gone.",
+      "{pov} patched a torn glove with sealant, badly.",
+      "The coffee machine gurgled, and {pov} let it.",
+      "{pov} tried to read a manual and gave up after a page.",
+      "The station groaned as it turned, a long complaining sound.",
+      "There were ration bars and coffee, and it was enough.",
+      "{pov} watched {sight} until the shutters came down."
+    ]
+  },
+  "dialogue": {
+    "lines": {
+      "greeting": [
+        "You're off shift.",
+        "I wondered when you'd turn up.",
+        "Sit down before you fall down.",
+        "Didn't expect to see you down here."
+      ],
+      "question": [
+        "What did the sensors pick up?",
+        "Who else has seen the logs?",
+        "Why now, after all this time?",
+        "Did you feel that?",
+        "Are you going to tell me, or do I have to pull your file?"
+      ],
+      "warning": [
+        "Don't go below the ring tonight.",
+        "You don't know what you're asking.",
+        "Leave it alone, for all our sakes.",
+        "If the company hears that, we're all finished.",
+        "Be careful who you trust up here."
+      ],
+      "confession": [
+        "I should have told you at the start.",
+        "I was on shift that night. I saw it.",
+        "I've been lying in the logs for months.",
+        "It was my fault. All of it.",
+        "I kept it because I was scared."
+      ],
+      "plan": [
+        "We go at shift change, when the cameras reset.",
+        "Bring a suit and a spare tank.",
+        "We'll need the archive codes, and we'll need them tonight.",
+        "Say nothing until we're sure.",
+        "If it goes wrong, you get to the shuttle. Promise me."
+      ]
+    },
+    "tags": {
+      "statement": [
+        "said",
+        "muttered",
+        "replied",
+        "told {b.object}",
+        "said quietly"
+      ],
+      "question": [
+        "asked",
+        "wanted to know",
+        "asked quietly"
+      ],
+      "exclamation": [
+        "said sharply",
+        "snapped"
+      ]
+    },
+    "beats": [
+      "{a} looked away.",
+      "{b} said nothing for a long moment.",
+      "{a} rubbed {a.possessive} eyes.",
+      "{b} glanced at the hatch.",
+      "{b} shook {b.possessive} head slowly."
+    ],
+    "exchanges": [
+      [
+        "question",
+        "confession"
+      ],
+      [
+        "greeting",
+        "question",
+        "warning"
+      ],
+      [
+        "question",
+        "warning",
+        "plan"
+      ],
+      [
+        "greeting",
+        "confession",
+        "plan"
+      ],
+      [
+        "warning",
+        "question",
+        "confession",
+        "plan"
+      ],
+      [
+        "question",
+        "plan"
+      ]
+    ]
+  },
+  "titles": {
+    "book": [
+      "The {motif} of {place}",
+      "{place}",
+      "What the {motif} Hides"
+    ],
+    "chapter": {
+      "item": [
+        "The {item}",
+        "What the {item} Held"
+      ],
+      "character": [
+        "{a}",
+        "The {a.role}"
+      ],
+      "place": [
+        "{place}",
+        "Shift Change at {place}",
+        "Down to {place}"
+      ],
+      "death": [
+        "One Line in the Log",
+        "The Sealed Bag"
+      ],
+      "reveal": [
+        "A Name on the Roster",
+        "The Passenger's Name"
+      ],
+      "default": [
+        "Quiet Hour",
+        "Dead Reckoning",
+        "Static",
+        "Relief Ship",
+        "Night Shift",
+        "Pressure",
+        "Hard Vacuum"
+      ]
+    }
+  },
+  "vocabulary": {
+    "time": [
+      "at the start of first shift",
+      "mid-shift",
+      "at shift change",
+      "late in third shift",
+      "during the quiet hour",
+      "just before the relief window"
+    ],
+    "weather": [
+      "the gas giant filled half the sky",
+      "a dust storm was crawling across the planet below",
+      "the sun was a hard white point",
+      "the station had swung into the planet's shadow",
+      "ice crystals glittered past the hull"
+    ],
+    "sound": [
+      "the air recyclers",
+      "the reactor hum",
+      "a loose panel rattling",
+      "boots on the grating",
+      "the comms chatter",
+      "the hiss of an airlock",
+      "the drones docking"
+    ],
+    "smell": [
+      "hot metal",
+      "recycled air",
+      "burnt coffee",
+      "coolant",
+      "ozone",
+      "hydroponic soil"
+    ],
+    "sight": [
+      "the planet's storm bands",
+      "the ore haulers drifting in formation",
+      "a warning light blinking amber",
+      "the long curve of the ring",
+      "frost creeping across the viewport"
+    ]
+  }
+}

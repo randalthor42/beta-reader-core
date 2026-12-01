@@ -4,12 +4,22 @@ const SEVERITY_RANK = { high: 0, medium: 1, low: 2 };
 const SCORE_KEYS = ['pacing', 'prose', 'dialogue', 'clarity'];
 
 /**
+ * An extra report section contributed by an app module. Every renderer can
+ * print it: a title, then blocks of a heading and plain-text items.
+ *
+ * @typedef {object} ReportSection
+ * @property {string} id stable identifier, e.g. "story-memory"
+ * @property {string} title
+ * @property {{heading: string, items: string[]}[]} blocks
+ */
+
+/**
  * Turns stored split results into a renderer-agnostic report.
  *
- * @param {{run: object, manuscript: object, model: import('../ai/modelCatalog.js').Model, chapters: object[], splits: object[], results: object[], usage: object}} input
+ * @param {{run: object, manuscript: object, model: import('../ai/modelCatalog.js').Model, chapters: object[], splits: object[], results: object[], usage: object, sections?: ReportSection[]}} input
  * @returns {object} report data consumed by every renderer
  */
-export function buildReport({ run, manuscript, model, chapters, splits, results, usage }) {
+export function buildReport({ run, manuscript, model, chapters, splits, results, usage, sections = [] }) {
   const resultBySplit = new Map(results.map((r) => [r.splitId, r]));
   const chapterReports = chapters.map((chapter) => {
     const chapterResults = splits
@@ -58,6 +68,7 @@ export function buildReport({ run, manuscript, model, chapters, splits, results,
       overusedWords: overusedWords(manuscript.text ?? '', { exclude: [...names, ...titleWords], limit: 8 }),
     },
     chapters: chapterReports,
+    ...(sections.length && { sections }),
   };
 }
 

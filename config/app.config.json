@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "description": "Main configuration of the app. Each key of \"components\" configures one component; see README.md (Configuration). Override with APP_CONFIG=path/to/override.json (deep-merged over this file).",
+
+  "components": {
+    "log": {
+      "enabled": true,
+      "directory": "runtime/logs",
+      "fallbackChannel": "app",
+      "defaults": {
+        "enabled": true,
+        "levels": ["info", "success", "warn", "danger"],
+        "console": ["warn", "danger"],
+        "format": "text",
+        "maxFileSizeMB": 1,
+        "maxFiles": 3
+      },
+      "channels": {
+        "app": {},
+        "http": {},
+        "memory-map": {}
+      }
+    }
+  }
+}

@@ -18,6 +18,10 @@ export function contentHash(text) {
  * Replays recorded responses keyed by passage hash. Lets reviewers see
  * realistic model output without network access or API keys.
  *
+ * Recordings are per task: review responses use the bare passage hash (the
+ * original fixture format); other tasks use "<task>:<hash>". A prompt for a
+ * task without a recording goes to the fallback, never to another task's answer.
+ *
  * @implements {import('./providerRegistry.js').AiProvider}
  */
 export class ReplayProvider {
@@ -47,7 +51,8 @@ export class ReplayProvider {
    * @returns {Promise<import('./providerRegistry.js').CompletionResult>}
    */
   async complete(request) {
-    const recorded = this.responses[contentHash(extractContent(request.prompt.user))];
+    const hash = contentHash(extractContent(request.prompt.user));
+    const recorded = this.responses[request.prompt.task === 'review' ? hash : `${request.prompt.task}:${hash}`];
     if (recorded) {
       this.hits += 1;
       return {

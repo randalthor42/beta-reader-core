@@ -10,6 +10,7 @@ const SCORE_KEYS = ['pacing', 'prose', 'dialogue', 'clarity'];
  * @property {'low'|'medium'|'high'} severity
  * @property {string} excerpt
  * @property {string} suggestion
+ * @property {string[]} [refs] IDs of story-map entities the issue is about (two-pass reviews)
  */
 
 /**
@@ -52,12 +53,16 @@ export function parseReviewResponse(text) {
       strengths: Array.isArray(review.strengths) ? review.strengths.filter((s) => typeof s === 'string') : [],
       issues: review.issues
         .filter((issue) => issue && typeof issue.type === 'string')
-        .map((issue) => ({
-          type: issue.type,
-          severity: SEVERITIES.includes(issue.severity) ? issue.severity : 'low',
-          excerpt: String(issue.excerpt ?? ''),
-          suggestion: String(issue.suggestion ?? ''),
-        })),
+        .map((issue) => {
+          const refs = Array.isArray(issue.refs) ? issue.refs.filter((r) => typeof r === 'string' && /^[a-z]:[a-z0-9-]+$/.test(r)).slice(0, 6) : [];
+          return {
+            type: issue.type,
+            severity: SEVERITIES.includes(issue.severity) ? issue.severity : 'low',
+            excerpt: String(issue.excerpt ?? ''),
+            suggestion: String(issue.suggestion ?? ''),
+            ...(refs.length && { refs }),
+          };
+        }),
       scores,
     },
     memory: normalizeMemory(data.memory),

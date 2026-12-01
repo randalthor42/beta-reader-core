@@ -1,8 +1,12 @@
 import { scanLines } from '../../shared/text.js';
 
-const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-const CHAPTER_LINE = new RegExp(`^(?:chapter|ch\\.)\\s+(\\d+|[ivxlcdm]+|${WORDS.join('|')})\\b`, 'i');
+const UNITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const NUMBER_WORD = `(?:${[...UNITS.slice(1), ...TENS.filter(Boolean), 'hundred'].join('|')})`;
+/** "Twenty-One", "One Hundred and Five": number words joined by spaces or hyphens, "and" allowed inside. */
+const NUMBER_WORDS = `${NUMBER_WORD}(?:(?:[\\s-]+and)?[\\s-]+${NUMBER_WORD})*`;
+const CHAPTER_LINE = new RegExp(`^(?:chapter|ch\\.)\\s+(\\d+|[ivxlcdm]+|${NUMBER_WORDS})\\b`, 'i');
 const BARE_NUMERAL = /^(\d{1,3}|[ivxlcdm]{1,7})\.?$/i;
 const ROMAN = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
 
@@ -40,16 +44,25 @@ export const numberedHeadingDetector = {
 };
 
 /**
- * Parses digits, Roman numerals or English number words.
+ * Parses digits, Roman numerals or English number words from one to 999
+ * ("Seven", "Twenty-One", "One Hundred and Five"). Words that do not form a
+ * number give the number of their longest leading part that does
+ * ("One Two" → 1), or null.
  *
  * @param {string} token
  * @returns {number|null}
  */
 export function parseNumber(token) {
-  const lower = token.toLowerCase();
+  const lower = token.toLowerCase().trim();
   if (/^\d+$/.test(lower)) return Number(lower);
-  const wordIndex = WORDS.indexOf(lower);
-  if (wordIndex !== -1) return wordIndex + 1;
+  if (/^[a-z]+(?:[\s-]+[a-z]+)*$/.test(lower) && !/^[ivxlcdm]+$/.test(lower)) {
+    const words = lower.split(/[\s-]+/);
+    for (let length = words.length; length > 0; length -= 1) {
+      const value = numberFromWords(words.slice(0, length));
+      if (value !== null) return value;
+    }
+    return null;
+  }
   if (!/^[ivxlcdm]+$/.test(lower)) return null;
   let total = 0;
   for (let i = 0; i < lower.length; i += 1) {
@@ -64,4 +77,33 @@ function isIsolated(lines, i) {
   const before = lines[i - 1]?.text.trim() ?? '';
   const after = lines[i + 1]?.text.trim() ?? '';
   return before === '' && after === '';
+}
+
+/** 1-99 from ["twenty", "one"], ["seven"], ["forty"]; null when the words are not exactly such a number. */
+function belowHundred(words) {
+  if (words.length === 1) {
+    const unit = UNITS.indexOf(words[0]);
+    if (unit > 0) return unit;
+    const tens = TENS.indexOf(words[0]);
+    return tens > 1 ? tens * 10 : null;
+  }
+  if (words.length === 2) {
+    const tens = TENS.indexOf(words[0]);
+    const unit = UNITS.indexOf(words[1]);
+    return tens > 1 && unit > 0 && unit < 10 ? tens * 10 + unit : null;
+  }
+  return null;
+}
+
+/** 1-999 from number words, "hundred" and an optional "and"; null when they are not exactly such a number. */
+function numberFromWords(words) {
+  const hundred = words.indexOf('hundred');
+  if (hundred === -1) return words.includes('and') ? null : belowHundred(words);
+  const count = hundred === 0 ? 1 : belowHundred(words.slice(0, hundred));
+  if (count === null || count > 9) return null;
+  let rest = words.slice(hundred + 1);
+  if (rest[0] === 'and') rest = rest.slice(1);
+  if (!rest.length) return words.at(-1) === 'and' ? null : count * 100;
+  const tail = belowHundred(rest);
+  return tail === null ? null : count * 100 + tail;
 }

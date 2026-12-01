@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "description": "Story memory map: the schema (kinds, fields, merge rules, legend), delta limits, the prompt view, the test memory budget and the two-pass strategy. Documented in src/memoryMap/README.md and docs/memory-map.md.",
+
+  "schema": {
+    "version": 1,
+    "scoreKeys": ["pacing", "tension", "prose", "dialogue", "character", "worldbuilding", "clarity", "hook"],
+    "scoreRange": [1, 10],
+    "resolvedStatus": "resolved",
+
+    "kinds": {
+      "cast":    { "prefix": "c", "label": "character",   "named": true,  "fields": ["name", "aka", "desc", "imp", "ch", "now", "goal", "facts", "arc"] },
+      "places":  { "prefix": "p", "label": "place",       "named": true,  "fields": ["name", "aka", "desc", "imp", "ch", "now", "facts"] },
+      "items":   { "prefix": "o", "label": "item",        "named": true,  "fields": ["name", "aka", "desc", "imp", "ch", "now", "facts"] },
+      "groups":  { "prefix": "g", "label": "group",       "named": true,  "fields": ["name", "aka", "desc", "imp", "ch", "now", "facts"] },
+      "lore":    { "prefix": "w", "label": "world rule",  "named": false, "fields": ["name", "desc", "imp", "ch", "now", "facts"] },
+      "motifs":  { "prefix": "m", "label": "motif",       "named": false, "fields": ["name", "desc", "imp", "ch", "facts"] },
+      "threads": { "prefix": "t", "label": "plot thread", "named": false, "fields": ["name", "type", "status", "imp", "ch", "who", "beats"] }
+    },
+
+    "fields": {
+      "name":   { "type": "text",  "merge": "latest",  "words": 14 },
+      "aka":    { "type": "texts", "merge": "union",   "max": 4, "words": 6, "legend": "aka = other names" },
+      "desc":   { "type": "text",  "merge": "latest",  "words": 14 },
+      "type":   { "type": "enum",  "merge": "latest",  "values": ["main", "sub", "mystery", "romance", "conflict", "setup"] },
+      "status": { "type": "enum",  "merge": "latest",  "values": ["hinted", "open", "developing", "resolved"], "legend": "threads: status hinted|open|developing|resolved" },
+      "imp":    { "type": "int",   "merge": "max",     "range": [1, 5], "legend": "imp 1-5 = importance to the story (5 = core)" },
+      "ch":     { "type": "span",  "merge": "span",    "legend": "ch = [first chapter, last chapter, chapters present]" },
+      "now":    { "type": "note",  "merge": "stamped", "words": 14, "legend": "now/goal = [chapter, latest state]" },
+      "goal":   { "type": "note",  "merge": "stamped", "words": 14 },
+      "who":    { "type": "refs",  "merge": "union",   "max": 6, "legend": "who = IDs involved" },
+      "facts":  { "type": "notes", "merge": "notes",   "keep": [1, 3], "words": 14, "legend": "facts/arc/beats = [[chapter, note]], earliest first, middle may be trimmed" },
+      "arc":    { "type": "notes", "merge": "notes",   "keep": [1, 3], "words": 14 },
+      "beats":  { "type": "notes", "merge": "notes",   "keep": [1, 3], "words": 14 }
+    },
+
+    "chapter": {
+      "sum":    { "type": "text",   "words": 30 },
+      "pov":    { "type": "ref" },
+      "at":     { "type": "refs",   "max": 4 },
+      "when":   { "type": "text",   "words": 8 },
+      "phase":  { "type": "enum",   "values": ["setup", "inciting", "rising", "midpoint", "crisis", "climax", "falling", "resolution"] },
+      "imp":    { "type": "int",    "range": [1, 5] },
+      "scores": { "type": "scores" }
+    },
+    "core": {
+      "genre":    { "type": "text", "words": 8 },
+      "premise":  { "type": "text", "words": 30 },
+      "stakes":   { "type": "text", "words": 24 },
+      "question": { "type": "ref" },
+      "themes":   { "type": "refs", "max": 4 }
+    },
+    "voice": {
+      "pov":   { "type": "text",  "words": 8 },
+      "tense": { "type": "text",  "words": 4 },
+      "tone":  { "type": "text",  "words": 8 },
+      "notes": { "type": "texts", "max": 4, "words": 12 }
+    },
+    "rels": { "words": 16 },
+    "maxIdLength": 24,
+
+    "legend": {
+      "intro": "STORY MAP: JSON memory of every earlier chapter. Chapter numbers are reading order.",
+      "ids": "IDs: {kinds}. An ID always means that entity, never the plain word.",
+      "sections": [
+        "rels \"idA|idB\" = [chapter, relationship now]. chs = per chapter: sum, pov, at, when, phase, imp, scores (1-10, order in scoreKeys); parts = passages when a chapter was split.",
+        "scoreAvg = book average so far. dormant = planted items/threads unseen for a while: watch for callbacks and payoffs.",
+        "Entries may be abridged: missing detail means unknown, not absent from the book."
+      ]
+    }
+  },
+
+  "delta": {
+    "defaultImportance": 2,
+    "maxCoreEntities": 5,
+    "maxOutputTokens": 1500
+  },
+
+  "summary": {
+    "characters": "cast",
+    "places": "places",
+    "recentEvents": 3
+  },
+
+  "view": {
+    "recentChapters": 3,
+    "olderChapters": 8,
+    "timelineShare": 0.35,
+    "tiers": { "full": 0.45, "stub": 0.85, "index": 0.97 },
+    "stubFields": ["name", "desc", "type", "status", "imp", "ch", "now"],
+    "stubLastNote": ["beats"],
+    "indexWords": 10,
+    "rank": { "importance": 10, "planted": 10, "resolved": -20, "recency": 10, "presence": 5, "recent": 5 },
+    "planted": { "kinds": ["items", "lore"], "minImportance": 3 },
+    "dormant": { "kinds": ["items", "threads"], "minImportance": 3, "gap": 0.1, "minGap": 2, "max": 10 }
+  },
+
+  "report": {
+    "listSize": 10
+  },
+
+  "budget": {
+    "memoryTokens": 2000,
+    "maxShareOfAvailable": 0.4,
+    "minimumTokens": 128
+  },
+
+  "strategy": {
+    "concurrency": 4,
+    "maxConcurrency": 16
+  }
+}

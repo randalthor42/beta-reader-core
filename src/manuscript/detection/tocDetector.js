@@ -1,7 +1,9 @@
 import { scanLines, titleKey } from '../../shared/text.js';
 
-const TOC_HEADER = /^(table of contents|contents)$/i;
-const PAGE_SUFFIX = /[\s.·…_-]*\d+\s*$/;
+/** The line that opens a table of contents. */
+export const TOC_HEADER = /^(table of contents|contents)$/i;
+/** Dot leaders and a page number at the end of a contents entry. */
+export const PAGE_SUFFIX = /[\s.·…_-]*\d+\s*$/;
 const MAX_ENTRY_LENGTH = 80;
 
 /**

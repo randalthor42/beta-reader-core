@@ -37,6 +37,25 @@ describe('JsonFileStore persistence', () => {
   });
 });
 
+describe('JsonFileStore with module collections', () => {
+  it('keeps the rows of a collection nobody defines, and serves them again once it is defined', () => {
+    const path = join(dir, 'modules.json');
+    const withModule = new JsonFileStore(path);
+    withModule.defineCollection('notes', 'note');
+    withModule.insert('notes', { text: 'remember me' });
+
+    const withoutModule = new JsonFileStore(path);
+    assert.throws(() => withoutModule.find('notes'), /Unknown collection/);
+    withoutModule.insert('runs', { status: 'queued' });
+
+    const again = new JsonFileStore(path);
+    again.defineCollection('notes', 'note');
+    assert.deepEqual(again.find('notes').map((n) => n.text), ['remember me']);
+    assert.equal(again.insert('notes', { text: 'next' }).id, 'note_0002', 'the id counter survived too');
+    assert.equal(again.find('runs').length, 1);
+  });
+});
+
 describe('createStore', () => {
   it('selects a backend by location', () => {
     assert.ok(createStore() instanceof MemoryStore);

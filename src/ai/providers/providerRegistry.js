@@ -4,7 +4,8 @@ import { NotFoundError } from '../../shared/errors.js';
  * @typedef {object} CompletionRequest
  * @property {import('../modelCatalog.js').Model} model
  * @property {import('../prompts/promptBuilder.js').Prompt} prompt
- * @property {{runId?: string, splitId?: string, globalIndex?: number, attempt?: number}} [meta] context for logs and test hooks
+ * @property {number} [maxOutputTokens] cap for this call's output, below the model's own limit; providers must honour it
+ * @property {{runId?: string, splitId?: string, globalIndex?: number, attempt?: number, pass?: string}} [meta] context for logs and test hooks
  */
 
 /**
@@ -36,6 +37,11 @@ export class ProviderRegistry {
   /** @param {AiProvider} provider */
   register(provider) {
     this.providers.set(provider.key, provider);
+  }
+
+  /** @returns {AiProvider[]} every registered client */
+  all() {
+    return [...this.providers.values()];
   }
 
   /**

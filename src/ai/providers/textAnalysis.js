@@ -19,7 +19,8 @@ const PLACE_CUE = /\b(?:in|at|to|from|toward|towards|into|near)\s+(?:the\s+)?([A
  */
 export function analyzeText(text) {
   const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? [];
-  const sentences = text.split(/(?<=[.!?]["'”’)]?)\s+/).map((s) => s.trim()).filter((s) => /[A-Za-z]/.test(s));
+  // A paragraph break always ends a sentence, so a heading line ("Chapter 3: The Tide") is not read into the next one.
+  const sentences = text.split(/(?<=[.!?]["'”’)]?)\s+|\n\s*\n/).map((s) => s.trim()).filter((s) => /[A-Za-z]/.test(s));
   const sentenceLengths = sentences.map((s) => (s.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []).length);
   const avgSentence = sentenceLengths.length ? words.length / sentenceLengths.length : 0;
   const dialogueRatio = text.length ? dialogueChars(text) / text.length : 0;

@@ -7,6 +7,7 @@ import { formatProblems, validateCatalog } from '../src/ai/catalogValidator.js';
 import { ModelCatalog, loadCatalogFile } from '../src/ai/modelCatalog.js';
 import { DEFAULT_CATALOG_PATH } from '../src/app.js';
 import { main } from '../src/cli.js';
+import { createMemoryLogger } from '../src/shared/runtime.js';
 import { chapterBody, exportManuscript, stripMarkdown } from '../src/manuscript/exporter.js';
 import { LINT_RULES, lintManuscript, paragraphs } from '../src/manuscript/lint.js';
 import { countWordFrequencies, overusedWords, topWords, vocabularyRichness } from '../src/manuscript/wordFrequency.js';
@@ -15,7 +16,7 @@ import { createTestApp, ingestSample, samplePath, tinyCatalog } from './helpers.
 
 async function cli(args) {
   let output = '';
-  const code = await main(args, { stdout: (text) => { output += text; } });
+  const code = await main(args, { stdout: (text) => { output += text; }, logger: createMemoryLogger().logger });
   return { code, output };
 }
 

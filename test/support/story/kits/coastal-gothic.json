@@ -1,0 +1,985 @@
+{
+  "name": "coastal-gothic",
+  "description": "A fishing town, a lighthouse, old debts and things under the water.",
+  "language": "en",
+  "quotes": [
+    "“",
+    "”"
+  ],
+  "sceneBreak": "* * *",
+  "headings": {
+    "chapterLabel": "Chapter",
+    "contentsLabel": "Contents",
+    "numberWords": [
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen",
+      "Twenty",
+      "Twenty-One",
+      "Twenty-Two",
+      "Twenty-Three",
+      "Twenty-Four",
+      "Twenty-Five",
+      "Twenty-Six",
+      "Twenty-Seven",
+      "Twenty-Eight",
+      "Twenty-Nine",
+      "Thirty",
+      "Thirty-One",
+      "Thirty-Two",
+      "Thirty-Three",
+      "Thirty-Four",
+      "Thirty-Five",
+      "Thirty-Six",
+      "Thirty-Seven",
+      "Thirty-Eight",
+      "Thirty-Nine",
+      "Forty",
+      "Forty-One",
+      "Forty-Two",
+      "Forty-Three",
+      "Forty-Four",
+      "Forty-Five",
+      "Forty-Six",
+      "Forty-Seven",
+      "Forty-Eight",
+      "Forty-Nine",
+      "Fifty",
+      "Fifty-One",
+      "Fifty-Two",
+      "Fifty-Three",
+      "Fifty-Four",
+      "Fifty-Five",
+      "Fifty-Six",
+      "Fifty-Seven",
+      "Fifty-Eight",
+      "Fifty-Nine",
+      "Sixty",
+      "Sixty-One",
+      "Sixty-Two",
+      "Sixty-Three",
+      "Sixty-Four",
+      "Sixty-Five",
+      "Sixty-Six",
+      "Sixty-Seven",
+      "Sixty-Eight",
+      "Sixty-Nine",
+      "Seventy",
+      "Seventy-One",
+      "Seventy-Two",
+      "Seventy-Three",
+      "Seventy-Four",
+      "Seventy-Five",
+      "Seventy-Six",
+      "Seventy-Seven",
+      "Seventy-Eight",
+      "Seventy-Nine",
+      "Eighty",
+      "Eighty-One",
+      "Eighty-Two",
+      "Eighty-Three",
+      "Eighty-Four",
+      "Eighty-Five",
+      "Eighty-Six",
+      "Eighty-Seven",
+      "Eighty-Eight",
+      "Eighty-Nine",
+      "Ninety",
+      "Ninety-One",
+      "Ninety-Two",
+      "Ninety-Three",
+      "Ninety-Four",
+      "Ninety-Five",
+      "Ninety-Six",
+      "Ninety-Seven",
+      "Ninety-Eight",
+      "Ninety-Nine",
+      "One Hundred"
+    ],
+    "articles": [
+      "the",
+      "a",
+      "an"
+    ],
+    "lowercaseInTitles": [
+      "a",
+      "an",
+      "the",
+      "of",
+      "and",
+      "at",
+      "in",
+      "on",
+      "to",
+      "for",
+      "by",
+      "under"
+    ]
+  },
+  "pronouns": {
+    "she": {
+      "subject": "she",
+      "object": "her",
+      "possessive": "her",
+      "reflexive": "herself"
+    },
+    "he": {
+      "subject": "he",
+      "object": "him",
+      "possessive": "his",
+      "reflexive": "himself"
+    },
+    "they": {
+      "subject": "they",
+      "object": "them",
+      "possessive": "their",
+      "reflexive": "themself"
+    }
+  },
+  "names": {
+    "given": {
+      "she": [
+        "Mira",
+        "Edda",
+        "Isolde",
+        "Agnes",
+        "Maud",
+        "Bryony",
+        "Tamsin",
+        "Elspeth",
+        "Nell",
+        "Orla",
+        "Senna",
+        "Ysolt",
+        "Greer",
+        "Morwen",
+        "Delphine",
+        "Hester",
+        "Ione",
+        "Lowri",
+        "Petra",
+        "Rosalind",
+        "Sabine",
+        "Thea",
+        "Verity",
+        "Willa",
+        "Zillah"
+      ],
+      "he": [
+        "Tobin",
+        "Oswin",
+        "Aurel",
+        "Barnaby",
+        "Cormac",
+        "Denholm",
+        "Ewan",
+        "Fenwick",
+        "Gideon",
+        "Hollis",
+        "Ivo",
+        "Jory",
+        "Kester",
+        "Lorcan",
+        "Malachy",
+        "Niall",
+        "Piran",
+        "Quillon",
+        "Ronan",
+        "Silas",
+        "Tristan",
+        "Ulric",
+        "Vaughan",
+        "Wystan",
+        "Yorick"
+      ],
+      "they": [
+        "Sorrel",
+        "Marlow",
+        "Ellery",
+        "Teague",
+        "Quinlan",
+        "Rowe",
+        "Sable",
+        "Lark",
+        "Avery",
+        "Emrys"
+      ]
+    },
+    "family": [
+      "Penhallow",
+      "Tregarth",
+      "Vossberg",
+      "Quaile",
+      "Marrick",
+      "Stannow",
+      "Keverne",
+      "Polgrey",
+      "Hesketh",
+      "Dunmore",
+      "Carrow",
+      "Ashby",
+      "Fallowes",
+      "Greaves",
+      "Hawkridge",
+      "Lisle",
+      "Morrow",
+      "Nankivell",
+      "Orchard",
+      "Pascoe",
+      "Redruth",
+      "Scobie",
+      "Tresize",
+      "Upcott",
+      "Veale",
+      "Whitlock",
+      "Yelland",
+      "Bolitho",
+      "Chenoweth",
+      "Jago"
+    ]
+  },
+  "roles": [
+    "lighthouse keeper",
+    "harbourmaster",
+    "cartographer",
+    "net mender",
+    "ferryman",
+    "innkeeper",
+    "curate",
+    "salt merchant",
+    "boatwright",
+    "schoolteacher",
+    "coastguard",
+    "midwife",
+    "chandler",
+    "diver",
+    "ropemaker",
+    "customs clerk",
+    "fishwife",
+    "organist",
+    "surveyor",
+    "apothecary",
+    "bell founder",
+    "gravedigger",
+    "sailmaker",
+    "letter carrier",
+    "pilot",
+    "widow of the old mayor",
+    "lamp trimmer",
+    "archivist",
+    "smuggler",
+    "magistrate"
+  ],
+  "traits": [
+    "careful",
+    "stubborn",
+    "quiet",
+    "restless",
+    "patient",
+    "proud",
+    "superstitious",
+    "cheerful",
+    "bitter",
+    "watchful",
+    "gentle",
+    "sharp-tongued",
+    "tired",
+    "curious",
+    "secretive",
+    "devout",
+    "reckless",
+    "precise",
+    "kind",
+    "guarded"
+  ],
+  "colours": [
+    "grey",
+    "oilskin",
+    "salt-stained",
+    "black",
+    "green",
+    "borrowed",
+    "patched",
+    "blue",
+    "mourning",
+    "red"
+  ],
+  "aliases": [
+    "the stranger in the {colour} coat",
+    "the {trait} stranger",
+    "the woman from the ferry",
+    "the figure on the jetty",
+    "the visitor with the {colour} scarf",
+    "the one the children called the watcher"
+  ],
+  "places": {
+    "prefixes": [
+      "Salt",
+      "Grey",
+      "Harrow",
+      "Gull",
+      "Wrack",
+      "Cold",
+      "Bell",
+      "Mor",
+      "Pen",
+      "Tide",
+      "Black",
+      "Drown",
+      "Lantern",
+      "Ash",
+      "Kelp",
+      "Storm",
+      "Rook",
+      "Fathom",
+      "Weir",
+      "Chapel"
+    ],
+    "suffixes": [
+      "mere",
+      "wick",
+      "haven",
+      "combe",
+      "holm",
+      "ness",
+      "stow",
+      "cove",
+      "reach",
+      "gate",
+      "ford",
+      "hythe"
+    ],
+    "types": [
+      {
+        "type": "harbour",
+        "features": [
+          "the mooring rings",
+          "the slipway",
+          "the long jetty",
+          "the fish market stalls"
+        ]
+      },
+      {
+        "type": "lighthouse",
+        "features": [
+          "the spiral stair",
+          "the lamp room",
+          "the great lens",
+          "the oil store"
+        ]
+      },
+      {
+        "type": "inn",
+        "features": [
+          "the low beams",
+          "the smoking hearth",
+          "the back parlour",
+          "the sanded floor"
+        ]
+      },
+      {
+        "type": "chapel",
+        "features": [
+          "the drowned-sailors board",
+          "the cracked font",
+          "the bell rope",
+          "the cold pews"
+        ]
+      },
+      {
+        "type": "customs house",
+        "features": [
+          "the ledger room",
+          "the barred window",
+          "the weighing scales",
+          "the locked cabinets"
+        ]
+      },
+      {
+        "type": "boatyard",
+        "features": [
+          "the steam box",
+          "the half-built hull",
+          "the tar pots",
+          "the sawpit"
+        ]
+      },
+      {
+        "type": "headland",
+        "features": [
+          "the gorse",
+          "the old beacon",
+          "the cliff path",
+          "the cairn"
+        ]
+      },
+      {
+        "type": "salt works",
+        "features": [
+          "the evaporation pans",
+          "the boiling house",
+          "the salt store",
+          "the sluice gates"
+        ]
+      },
+      {
+        "type": "graveyard",
+        "features": [
+          "the leaning stones",
+          "the yew",
+          "the lych gate",
+          "the sea wall"
+        ]
+      },
+      {
+        "type": "market square",
+        "features": [
+          "the pump",
+          "the town clock",
+          "the shuttered stalls",
+          "the cobbles"
+        ]
+      }
+    ]
+  },
+  "items": {
+    "materials": [
+      "brass",
+      "iron",
+      "whalebone",
+      "silver",
+      "oak",
+      "copper",
+      "glass",
+      "pewter",
+      "jet",
+      "tin",
+      "leather",
+      "horn",
+      "ivory",
+      "slate",
+      "bronze"
+    ],
+    "nouns": [
+      "key",
+      "compass",
+      "locket",
+      "ledger",
+      "lantern",
+      "bell clapper",
+      "ring",
+      "box",
+      "sextant",
+      "pocket watch",
+      "knife",
+      "seal",
+      "medal",
+      "spyglass",
+      "hook",
+      "chart case",
+      "button",
+      "tinderbox",
+      "rosary",
+      "token"
+    ],
+    "details": [
+      "with a broken tooth",
+      "engraved with a tide table",
+      "that never quite closed",
+      "wrapped in sailcloth",
+      "stamped with a ship that no longer sails",
+      "with initials scratched out",
+      "warm to the touch",
+      "stained with tar",
+      "that ticked when nobody wound it",
+      "tied with red thread",
+      "too heavy for its size",
+      "with a name on the inside",
+      "smelling faintly of lamp oil",
+      "salvaged from the old wreck",
+      "mended with wire"
+    ]
+  },
+  "groups": [
+    "the Harbour Watch",
+    "the {family} family",
+    "the Salt Guild",
+    "the Lamplighters",
+    "the chapel council",
+    "the {place} boatmen",
+    "the Tidewardens",
+    "the widows' club"
+  ],
+  "lore": [
+    {
+      "name": "the Tithe of Salt",
+      "rule": "every boat that leaves must bring back a handful of salt for the sea"
+    },
+    {
+      "name": "the Keeper's Count",
+      "rule": "the lighthouse stair must be counted every night, and the count must never change"
+    },
+    {
+      "name": "the Drowned Bell",
+      "rule": "when the bell under the water rings, someone in {place} will not see the spring"
+    },
+    {
+      "name": "the Lantern Rule",
+      "rule": "no one walks the shore after dark without a lit lantern"
+    },
+    {
+      "name": "the Ledger Oath",
+      "rule": "whatever is written in the harbour ledger is taken as true, even against the living"
+    },
+    {
+      "name": "the Low Tide Law",
+      "rule": "nothing found below the low-tide line may be kept by the one who finds it"
+    },
+    {
+      "name": "the Mourning Knot",
+      "rule": "a knot of black rope on a door means the house must not be spoken to for a week"
+    },
+    {
+      "name": "the Fog Custom",
+      "rule": "in fog, every house in {place} leaves one window lit for whoever is still out"
+    },
+    {
+      "name": "the Name Silence",
+      "rule": "the names of the drowned are never said aloud on the water"
+    },
+    {
+      "name": "the Salt Line",
+      "rule": "a line of salt across a threshold keeps out what the tide brings in"
+    }
+  ],
+  "motifs": {
+    "words": [
+      "salt",
+      "light",
+      "fog",
+      "glass",
+      "rope",
+      "hope",
+      "ash",
+      "iron",
+      "silence",
+      "tide",
+      "bells",
+      "rain"
+    ],
+    "nameable": [
+      "light",
+      "hope",
+      "ash"
+    ]
+  },
+  "relationships": {
+    "allies": [
+      "{a} and {b} agreed, without quite saying so, to face it together.",
+      "From then on {b} stood with {a}, and everyone in the room could see it."
+    ],
+    "rivals": [
+      "Something hardened between {a} and {b}, and neither of them tried to soften it.",
+      "After that, {a} watched {b} the way one watches weather coming in."
+    ],
+    "friends": [
+      "{a} laughed at something {b} said, and it surprised them both.",
+      "{b} brought {a} tea without being asked, and that was the start of it."
+    ],
+    "estranged": [
+      "{a} stopped answering when {b} knocked.",
+      "There was a silence now between {a} and {b} that neither of them knew how to cross."
+    ],
+    "wary": [
+      "{a} did not trust {b}, not yet, and took care to stand near the door.",
+      "{b} kept {b.possessive} distance from {a}, polite and careful."
+    ],
+    "trusting": [
+      "{a} told {b} the truth, all of it, and felt lighter for it.",
+      "{b} handed {a} the key to the house, and that said more than words."
+    ]
+  },
+  "arcs": [
+    "{a} admitted, if only to {a.reflexive}, how afraid of the water {a.subject} had always been.",
+    "For the first time {a} chose the harder road, and did not look back.",
+    "{a} stopped waiting for someone else to decide.",
+    "Something in {a} had given way, and what was left underneath was steadier.",
+    "{a} realised that the old certainties had been borrowed from someone else.",
+    "{a} let go of the grudge {a.subject} had been carrying since childhood.",
+    "{a} understood, too late, what {a.possessive} silence had cost.",
+    "{a} began, slowly, to believe {a.subject} might be enough.",
+    "{a} broke a promise for the right reason and felt the weight of it.",
+    "There was no going back now, and {a} found that {a.subject} did not want to."
+  ],
+  "threads": {
+    "questions": {
+      "main": [
+        "Can {a} keep {place} safe from what is rising under the water?",
+        "Will {a} learn the truth about {place} before the bell rings again?",
+        "Can {a} undo what {b} started?"
+      ],
+      "sub": [
+        "Will {a} forgive {b}?",
+        "What does {b} owe {group}?",
+        "Will {a} leave {place} for good?"
+      ],
+      "romance": [
+        "Will {a} and {b} admit what they feel before the winter ends?",
+        "Can {a} and {b} find their way back to each other?"
+      ],
+      "conflict": [
+        "Who will hold {place} when {a} and {b} finally fall out?",
+        "Will {group} turn on {a}?"
+      ],
+      "identity": [
+        "Who is {alias}?",
+        "What does {alias} want in {place}?"
+      ],
+      "setup": [
+        "What is the {item} for?",
+        "Why was the {item} hidden in {place}?"
+      ]
+    },
+    "beats": {
+      "hinted": [
+        "Something about it stayed with {pov}, small and unanswered.",
+        "{pov} noticed it and said nothing, but the thought would not leave: {question}"
+      ],
+      "open": [
+        "By evening the question was out in the open, and everyone was asking it: {question}",
+        "{a} said it aloud at last: {question}"
+      ],
+      "developing": [
+        "{a} brought news that made everything worse.",
+        "It was not the answer, but it was closer, and {a} knew it.",
+        "Every answer {a} found only opened another door.",
+        "{pov} and {a} went over it again, and this time something did not fit."
+      ],
+      "resolved": [
+        "In the end the answer was simple, and {a} was the one who said it aloud.",
+        "It was over, and {a} felt the long question close like a door: {question}",
+        "The answer had been there from the start, and {a} finally saw it."
+      ]
+    },
+    "recall": [
+      "{pov} kept coming back to the same question: {question}",
+      "Nobody in the house would say it, but they were all thinking it: {question}",
+      "At night the question came back to {pov}, the way the tide does: {question}",
+      "{pov} had no answer yet, only the question: {question}"
+    ]
+  },
+  "templates": {
+    "opening": [
+      "It was {time} in {place}, and {weather}.",
+      "{pov} came down to {place} {time}, when {weather}.",
+      "{time}, {weather}, and {pov} was already awake in {place}.",
+      "By {time} the whole of {place} smelled of {smell}."
+    ],
+    "introduceCharacter": [
+      "{a} was the {a.role} here, {a.trait} in the way of people who have outlived their patience.",
+      "{pov} met {a} near {place}: the {a.role}, {a.trait}, with hands that never stopped moving.",
+      "Everyone in {place} knew {a}, the {a.trait} {a.role}, though few would say they liked {a.object}.",
+      "{a} had been the {a.role} for as long as anyone remembered, and {a.subject} had opinions about everything."
+    ],
+    "introduceStranger": [
+      "{pov} saw {a} for the first time near {place}, and did not like how still the figure stood.",
+      "Nobody in {place} could say when {a} had arrived, only that {a} was there.",
+      "At the edge of the crowd stood {a}, watching {pov} and no one else."
+    ],
+    "introducePlace": [
+      "{place} was the {place.type} that had seen better centuries, all {place.feature} and old weather.",
+      "{pov} had not been to {place} since childhood; the {place.type} looked smaller now, though {place.feature} was just as {pov} remembered.",
+      "They called it {place}, the {place.type} at the end of the coast road, and nothing there had changed in forty years."
+    ],
+    "revisitPlace": [
+      "Back at {place}, {pov} went straight to {place.feature}.",
+      "{place} was quieter than usual, and {pov} did not trust the quiet.",
+      "{pov} returned to {place} with the feeling of being expected."
+    ],
+    "plant": [
+      "{a} found the {item} {item.detail} wedged behind {place.feature}, and put it away without a word.",
+      "Among the clutter at {place}, {a} turned up the {item} {item.detail}, and for a moment forgot to breathe.",
+      "The {item} {item.detail} lay on the table at {place} as if someone had set it there for {a} to find."
+    ],
+    "payoff": [
+      "{a} took out the {item} {item.detail}, the one that had waited all this time, and at last understood what it was for.",
+      "It was the {item} {item.detail} that saved them, and {a} laughed aloud to see it in {a.possessive} hand again.",
+      "{a} remembered the {item} {item.detail}, went back for it, and everything changed."
+    ],
+    "reveal": [
+      "{alias} finally gave a name, and it was {name}.",
+      "When {pov} asked a third time, {alias} answered: {name}.",
+      "The truth came out at last: {alias} had been {name} all along."
+    ],
+    "death": [
+      "{a} was found at first light below {place}, and nobody in the house said the word aloud.",
+      "They brought {a} back from {place} under a sheet of sailcloth.",
+      "By morning {a} was gone, taken by the water at {place}, and the bell did not ring for {a.object}."
+    ],
+    "loreStated": [
+      "{pov} had grown up with {lore}: {rule}.",
+      "Everyone in {place} kept {lore}, and the rule was simple: {rule}.",
+      "{pov} was reminded of {lore}, the oldest rule on the coast: {rule}."
+    ],
+    "loreRecalled": [
+      "{pov} thought of {lore} and kept walking.",
+      "Nobody had broken {lore} in living memory, and {pov} was not going to be the first.",
+      "It came down, again, to {lore}."
+    ],
+    "group": [
+      "{a} had belonged to {group} since {a.subject} could walk.",
+      "{group} met that night, and {a} was there to hear all of it.",
+      "Word came from {group}, and {a} did not like what it said."
+    ],
+    "motif": [
+      "There was {motif} on everything that night.",
+      "It always came back to {motif}, {pov} thought.",
+      "{pov} could not remember a winter with so much {motif} in it.",
+      "Even in {place} there was no getting away from {motif}."
+    ],
+    "filler": [
+      "Outside, {weather}.",
+      "{pov} listened to {sound} and tried not to think.",
+      "The air in {place} tasted of {smell}.",
+      "Somewhere below, {sound} went on and on.",
+      "{pov} pulled {pov.possessive} coat tighter and watched {sight}.",
+      "For a while nobody spoke, and {sound} filled the silence.",
+      "{pov} counted {pov.possessive} breaths, a habit from childhood.",
+      "The light shifted, and {sight} seemed to move with it.",
+      "There were chores to do, and {pov} did them slowly.",
+      "Something near {place.feature} creaked, as if it had something to say.",
+      "{pov} had learned long ago that waiting was most of the work.",
+      "It was easy, in {place}, to forget that the rest of the world existed.",
+      "Every sound carried: {sound}, a door somewhere, a voice.",
+      "{pov} caught the smell of {smell} and was, for a moment, a child again.",
+      "Nothing moved except {sight}.",
+      "{pov} made tea that went cold before {pov.subject} remembered it.",
+      "The hours dragged, the way they do when something is about to happen.",
+      "{pov} sat by {place.feature} and let {pov.possessive} thoughts go where they wanted.",
+      "The tide turned, and with it the mood of the whole place.",
+      "{pov} wrote a few lines in {pov.possessive} notebook and then crossed them out.",
+      "Rain threatened all afternoon and never quite arrived.",
+      "Someone had left a lamp burning at {place.feature}.",
+      "{pov} walked the length of {place} and back again, for no reason at all.",
+      "From the window {pov} could see {sight}.",
+      "It was the kind of evening that made people speak quietly.",
+      "{pov} turned the same thought over and over, like a pebble in a pocket.",
+      "The cold got into everything: the walls, the bread, the bones.",
+      "Gulls argued somewhere out of sight.",
+      "{pov} did not sleep much that night.",
+      "A cart went past on the coast road and the sound of it faded slowly.",
+      "{pov} mended a torn cuff by the window, badly.",
+      "The kettle sang, and {pov} let it.",
+      "Down on the shore a dog was chasing the foam and losing.",
+      "{pov} tried to read and gave up after a page.",
+      "The house settled around {pov} with small complaining sounds.",
+      "There was bread, and cheese, and not much else, and it was enough.",
+      "{pov} watched {sight} until it was too dark to see."
+    ]
+  },
+  "dialogue": {
+    "lines": {
+      "greeting": [
+        "You're out late.",
+        "I wondered when you'd come.",
+        "Sit down, before you fall down.",
+        "I didn't think you'd dare show your face here.",
+        "Well. Look who it is."
+      ],
+      "question": [
+        "What did you see out there?",
+        "Who else knows?",
+        "Why now, after all these years?",
+        "Did you hear it too?",
+        "Are you going to tell me, or do I have to guess?"
+      ],
+      "warning": [
+        "Don't go down to the water tonight.",
+        "You don't know what you're asking.",
+        "Leave it alone, for all our sakes.",
+        "If you say that in the market, they'll never forgive you.",
+        "Be careful who you trust."
+      ],
+      "confession": [
+        "I should have told you years ago.",
+        "I was there, that night. I saw it.",
+        "I've been lying to everyone, and I'm tired.",
+        "It was my fault. All of it.",
+        "I kept it because I was afraid."
+      ],
+      "plan": [
+        "We go at low tide, before first light.",
+        "Bring rope, and a lantern that won't go out.",
+        "We'll need the ledger, and we'll need it tonight.",
+        "Say nothing until we're sure.",
+        "If it goes wrong, you run. Promise me."
+      ]
+    },
+    "tags": {
+      "statement": [
+        "said",
+        "murmured",
+        "replied",
+        "told {b.object}",
+        "said quietly"
+      ],
+      "question": [
+        "asked",
+        "wanted to know",
+        "asked quietly"
+      ],
+      "exclamation": [
+        "said sharply",
+        "snapped"
+      ]
+    },
+    "beats": [
+      "{a} looked away.",
+      "{b} said nothing for a long moment.",
+      "{a} folded {a.possessive} hands on the table.",
+      "{b} glanced at the door.",
+      "{a} let out a breath {a.subject} seemed to have been holding for days.",
+      "{b} shook {b.possessive} head slowly."
+    ],
+    "exchanges": [
+      [
+        "question",
+        "confession"
+      ],
+      [
+        "greeting",
+        "question",
+        "warning"
+      ],
+      [
+        "question",
+        "warning",
+        "plan"
+      ],
+      [
+        "greeting",
+        "confession",
+        "plan"
+      ],
+      [
+        "warning",
+        "question",
+        "confession",
+        "plan"
+      ],
+      [
+        "question",
+        "plan"
+      ]
+    ]
+  },
+  "titles": {
+    "book": [
+      "The {motif} of {place}",
+      "{place}",
+      "What the {motif} Keeps",
+      "A {motif} in {place}"
+    ],
+    "chapter": {
+      "item": [
+        "The {item}",
+        "What the {item} Kept"
+      ],
+      "character": [
+        "{a}",
+        "The {a.role}"
+      ],
+      "place": [
+        "{place}",
+        "Night at {place}",
+        "The Road to {place}"
+      ],
+      "death": [
+        "What the Tide Took",
+        "A Sheet of Sailcloth"
+      ],
+      "reveal": [
+        "A Name at Last",
+        "The Stranger's Name"
+      ],
+      "default": [
+        "Low Tide",
+        "The Count",
+        "Fog",
+        "Salt and Ledger",
+        "A Lantern Left Burning",
+        "The Long Night",
+        "Before the Bell",
+        "High Water"
+      ]
+    }
+  },
+  "vocabulary": {
+    "time": [
+      "before dawn",
+      "at first light",
+      "mid-morning",
+      "at noon",
+      "in the afternoon",
+      "at dusk",
+      "after dark",
+      "near midnight",
+      "in the small hours"
+    ],
+    "weather": [
+      "the fog had come in thick",
+      "rain drove sideways off the sea",
+      "the wind had dropped to nothing",
+      "frost silvered the rooftops",
+      "a low sun lay on the water",
+      "sleet rattled the windows",
+      "the sky had the colour of wet slate"
+    ],
+    "sound": [
+      "the surf",
+      "a bell buoy",
+      "the gulls",
+      "rigging slapping against a mast",
+      "the kettle",
+      "footsteps on the cobbles",
+      "the wind in the chimney",
+      "a dog barking far off",
+      "the clock on the stair"
+    ],
+    "smell": [
+      "salt and tar",
+      "wet wool",
+      "lamp oil",
+      "woodsmoke",
+      "rotting kelp",
+      "bread from the bakehouse",
+      "cold stone",
+      "fish scales"
+    ],
+    "sight": [
+      "the grey line of the horizon",
+      "the boats turning on their moorings",
+      "the beam of the lighthouse",
+      "smoke leaning off the chimneys",
+      "the tide creeping over the mudflats",
+      "a single lit window across the harbour",
+      "the gulls riding the wind"
+    ]
+  }
+}

@@ -45,6 +45,10 @@ export const markdownRenderer = {
       lines.push('### Overused words', '', '| Word | Count | Per 1,000 words |', '|---|---:|---:|',
         ...report.overall.overusedWords.map((w) => `| ${w.word}${w.crutch ? ' (crutch)' : ''} | ${w.count} | ${w.perThousand} |`), '');
     }
+    for (const section of report.sections ?? []) {
+      lines.push(`## ${section.title}`, '');
+      for (const block of section.blocks) lines.push(`### ${block.heading}`, '', ...block.items.map((item) => `- ${item}`), '');
+    }
     for (const chapter of report.chapters) {
       lines.push(`## ${chapter.title}`, '', `${chapter.wordCount} words`, '', ...scoreLines(chapter.scores), '');
       chapter.summaries.forEach((summary) => lines.push(`> ${summary}`, ''));
@@ -99,7 +103,7 @@ export const htmlRenderer = {
   ${list('Top issues', report.overall.topIssues.map((i) => `<strong>${esc(i.type)}</strong> (${i.severity}, ${esc(i.chapter)}): ${esc(i.suggestion)}`))}
   ${list('Cast', report.overall.characters.map((c) => `${esc(c.name)} (${c.mentions})`))}
   ${list('Overused words', (report.overall.overusedWords ?? []).map((w) => `${esc(w.word)}${w.crutch ? ' <span class="muted">(crutch)</span>' : ''}: ${w.count} (${w.perThousand} per 1,000 words)`))}
-${chapters}
+${(report.sections ?? []).map((section) => `  <h2>${esc(section.title)}</h2>\n  ${section.blocks.map((block) => list(esc(block.heading), block.items.map(esc))).join('\n  ')}\n`).join('')}${chapters}
 </body>
 </html>
 `;
@@ -160,6 +164,14 @@ export const textRenderer = {
     }
     if (report.overall.overusedWords?.length) {
       out.push(...wrap(`OVERUSED: ${report.overall.overusedWords.map((w) => `${w.word} (${w.count})`).join(', ')}`, '          '), '');
+    }
+    for (const section of report.sections ?? []) {
+      out.push(section.title.toUpperCase());
+      for (const block of section.blocks) {
+        out.push(`${block.heading}:`);
+        block.items.forEach((item) => out.push(...wrap(`- ${item}`, '    ', '  ')));
+      }
+      out.push('');
     }
     for (const chapter of report.chapters) {
       out.push(chapter.title);

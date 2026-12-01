@@ -44,9 +44,11 @@ Confidence decides which detector wins. Current values for reference:
 
 ## New AI provider
 
-Implement `{ key, complete({ model, prompt, meta }) → { text, usage: { inputTokens, outputTokens } } }`.
+Implement `{ key, complete({ model, prompt, maxOutputTokens, meta }) → { text, usage: { inputTokens, outputTokens } } }`.
 Throw `ProviderError(kind, message, { retryable, usage })` on failure. Set `retryable` correctly; the job runner
-relies on it. Read API keys from environment variables only, never from files in the repository.
+relies on it. Honour `maxOutputTokens` when it is set (extraction calls are capped below the model's limit, and
+estimates rely on it). Answer every prompt `task` the same way: the task only matters to the offline mock and replay
+providers. Read API keys from environment variables only, never from files in the repository.
 
 Add the provider and its models to `config/catalog.json`, and register the client in `createDefaultProviders`.
 
@@ -54,12 +56,65 @@ Add the provider and its models to `config/catalog.json`, and register the clien
 
 Implement the `Strategy` typedef in `src/strategies/strategyRegistry.js`:
 
-- `plan(ctx)` must never under-estimate, because its total is what gets reserved.
+- `plan(ctx)` must never under-estimate, because its total is what gets reserved. `ctx.prompts` prices any template.
 - `passes` lists the job passes to create (one job per split per pass).
-- `run(ctx)` must go through `ctx.jobRunner.execute` and `ctx.callReview` so retries, idempotency and billing
-  apply. Read results back with `ctx.getResult` so that skipped (already succeeded) jobs still contribute.
+- `run(ctx)` must go through `ctx.jobRunner.execute` and `ctx.callProvider` (or `ctx.callReview`), so retries,
+  idempotency and billing apply. Pass `parse` to turn the text into a result: a parse error that is a retryable
+  `ProviderError` is billed and retried. Read results back with `ctx.getResult` so that skipped (already succeeded)
+  jobs still contribute. Return `{ memory }` in the small `{characters, places, recentEvents}` shape.
+- Optional `splitBudget({ model, prompts, defaults })` sets the prompt overhead and memory budget passages must
+  leave room for; it gets its own split set.
+- Optional `validateOptions(options)` checks and normalises per-run options (`POST /runs` `options`); without it the
+  strategy takes none.
 
-Register it in the `StrategyRegistry` list in `createApp`.
+Register it in the `StrategyRegistry` list in `createApp`, or ship it in an app module (below).
+
+## New app module
+
+For a feature that spans layers (storage, prompts, a strategy, routes, report), write an `AppModule` (typedef in
+`src/app.js`) and add it to `defaultModules()`. `src/memoryMap/index.js` is the example.
+
+```js
+export function createMyModule() {
+  return {
+    name: 'my-module',
+    collections: { myThings: 'thg' },                 // store.defineCollection for each
+    templates: { 'my-template-v1': { task, system, user } },
+    strategies: ({ store, catalog, prompts, logger, clock }) => [myStrategy],
+    routes: (app) => [{ method: 'GET', path: '/runs/:id/things', handler: ({ params, query }) => ({ json: … }) }],
+    reportSections: [({ run, manuscript, chapters, store }) => ({ id, title, blocks: [{ heading, items }] }) /* or null */],
+    register: (app) => app.providers.get('mock').registerTask?.('my-task', (prompt) => '…'),
+  };
+}
+```
+
+Rules:
+
+- **Nothing outside the module imports it**, except `src/app.js`. The module imports only generic parts of the app
+  (`shared/`, prompt markers). Copy the boundary test in `test/memoryMapModule.test.js`.
+- **Create one instance per app.**
+- **Unplugging must be safe:** `createApp({ modules: [] })` keeps every other feature working. The store keeps the
+  module's rows untouched while it is off.
+
+## Logging from a new module
+
+Take a channel from the log system, and add the channel to `config/app.config.json`:
+
+```js
+strategies: ({ log }) => { const logger = log.channel('my-module'); … }   // in an AppModule
+```
+
+```json
+"channels": { "app": {}, "http": {}, "memory-map": {}, "my-module": {} }
+```
+
+- **Log each important step** at a level that fits: `debug` for detail, `info` for milestones, `success` for
+  completions, `warn` for handled trouble, `danger` for failures.
+- **Event names** are `area.what_happened` (`memory.delta_saved`).
+- **Data goes in fields,** not in the event name.
+- **Unconfigured channels:** until the channel is configured, its entries go to the fallback channel (`app`), marked
+  with their channel name.
+- **Document the events** in [src/log/README.md](../src/log/README.md#events).
 
 ## New storage backend
 

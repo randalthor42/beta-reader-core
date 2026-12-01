@@ -6,12 +6,13 @@ import { callCost } from '../pricing/costEstimator.js';
  */
 export class UsageLedger {
   /**
-   * @param {{store: import('../storage/memoryStore.js').MemoryStore, budgetGuard: import('./budgetGuard.js').BudgetGuard, clock: import('../shared/runtime.js').Clock}} deps
+   * @param {{store: import('../storage/memoryStore.js').MemoryStore, budgetGuard: import('./budgetGuard.js').BudgetGuard, clock: import('../shared/runtime.js').Clock, logger?: import('../shared/runtime.js').Logger}} deps
    */
-  constructor({ store, budgetGuard, clock }) {
+  constructor({ store, budgetGuard, clock, logger = null }) {
     this.store = store;
     this.budgetGuard = budgetGuard;
     this.clock = clock;
+    this.logger = logger;
   }
 
   /**
@@ -37,6 +38,9 @@ export class UsageLedger {
         createdAt: this.clock.now(),
       });
       if (costMicros > 0) this.budgetGuard.charge(reservationId, costMicros);
+      const about = { runId, jobId, pass, attempt, modelKey: model.key, inputTokens: row.inputTokens, outputTokens: row.outputTokens, costMicros };
+      if (ok) this.logger?.debug('ai.call', about);
+      else this.logger?.warn('ai.call_failed', { ...about, errorKind, billed: costMicros > 0 });
       return row;
     });
   }

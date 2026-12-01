@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { main } from '../src/cli.js';
-import { createServer } from '../src/http/server.js';
-import { createTestApp, sampleContent, samplePath } from './helpers.js';
+import { createServer } from '../../src/http/server.js';
+import { createTestApp, sampleContent } from '../helpers.js';
 
 describe('HTTP API', () => {
   let server;
@@ -61,42 +57,7 @@ describe('HTTP API', () => {
 
   it('lists models, strategies and budgets', async () => {
     assert.ok((await (await fetch(`${base}/models`)).json()).some((m) => m.key === 'mock-pro'));
-    assert.deepEqual((await (await fetch(`${base}/strategies`)).json()).map((s) => s.name), ['one-pass-memory']);
+    assert.deepEqual((await (await fetch(`${base}/strategies`)).json()).map((s) => s.name), ['one-pass-memory', 'two-pass-memory']);
     assert.ok((await (await fetch(`${base}/budgets`)).json()).every((b) => b.available >= 0));
-  });
-});
-
-describe('CLI', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'beta-reader-cli-'));
-  after(() => rmSync(dir, { recursive: true, force: true }));
-
-  async function cli(args) {
-    let output = '';
-    const code = await main(args, { stdout: (text) => { output += text; } });
-    return { code, output };
-  }
-
-  it('runs a manuscript and writes a report file', async () => {
-    const out = join(dir, 'report.md');
-    const { code, output } = await cli(['run', samplePath('the-lantern-keeper.txt'), '--model', 'mock-lite', '--fail', '0:1:timeout', '--out', out]);
-    assert.equal(code, 0);
-    assert.match(output, /completed · 7 provider calls \(6 ok, 1 failed\)/);
-    assert.match(readFileSync(out, 'utf8'), /## Chapter Five: Light Enough to Read By/);
-  });
-
-  it('persists runs in a JSON store and renders them later', async () => {
-    const store = join(dir, 'store.json');
-    const { output } = await cli(['run', samplePath('ash-and-ember.md'), '--model', 'mock-lite', '--store', store, '--out', join(dir, 'a.md')]);
-    const runId = output.match(/Run (run_\d+)/)[1];
-    const { code, output: html } = await cli(['report', runId, '--store', store, '--format', 'html']);
-    assert.equal(code, 0);
-    assert.match(html, /<title>Ash and Ember/);
-  });
-
-  it('prints estimates and exits non-zero for failed runs', async () => {
-    assert.match((await cli(['estimate', samplePath('the-lantern-keeper.txt'), '--model', 'mock-pro'])).output, /Total: \$\d/);
-    const failed = await cli(['run', samplePath('ash-and-ember.md'), '--model', 'mock-lite', '--fail', '0:1:bad_request']);
-    assert.equal(failed.code, 2);
-    assert.match(failed.output, /failed/);
   });
 });

@@ -18,6 +18,13 @@ export const FAILURE_KINDS = Object.freeze({
  * @property {number} globalIndex split position in the manuscript (0-based)
  * @property {number} times how many calls for that split fail before succeeding
  * @property {keyof FAILURE_KINDS} kind
+ * @property {string} [pass] only calls of this job pass (e.g. "review"); any pass when absent
+ */
+
+/**
+ * Answers a prompt for a task other than "review". Returns the raw response text.
+ *
+ * @typedef {(prompt: import('../prompts/promptBuilder.js').Prompt, request: import('./providerRegistry.js').CompletionRequest) => string} TaskHandler
  */
 
 /**
@@ -34,34 +41,47 @@ export class MockProvider {
     this.key = key;
     this.latencyMs = latencyMs;
     this.failures = failures.map((rule) => ({ ...rule, remaining: rule.times }));
-    /** @type {{task: string, globalIndex: number|undefined, outcome: string}[]} every call received, in order */
+    /** @type {Map<string, TaskHandler>} handlers for tasks other than "review" */
+    this.tasks = new Map();
+    /** @type {{task: string, globalIndex: number|undefined, pass: string|undefined, outcome: string}[]} every call received, in order */
     this.calls = [];
+  }
+
+  /**
+   * Teaches the mock another task (app modules use this for their own prompts).
+   *
+   * @param {string} task prompt task name
+   * @param {TaskHandler} handler
+   */
+  registerTask(task, handler) {
+    this.tasks.set(task, handler);
   }
 
   /**
    * @param {import('./providerRegistry.js').CompletionRequest} request
    * @returns {Promise<import('./providerRegistry.js').CompletionResult>}
    */
-  async complete({ model, prompt, meta = {} }) {
-    const call = { task: prompt.task, globalIndex: meta.globalIndex, outcome: 'ok' };
+  async complete(request) {
+    const { model, prompt, maxOutputTokens, meta = {} } = request;
+    const call = { task: prompt.task, globalIndex: meta.globalIndex, pass: meta.pass, outcome: 'ok' };
     this.calls.push(call);
     await sleep(this.latencyMs);
 
-    const failure = this.#takeFailure(meta.globalIndex);
+    const failure = this.#takeFailure(meta.globalIndex, meta.pass);
     if (failure && failure !== 'malformed') {
       call.outcome = failure;
       throw new ProviderError(failure, `Simulated ${failure} for split ${meta.globalIndex}`, { retryable: FAILURE_KINDS[failure] });
     }
-    if (prompt.task !== 'review') {
+    const handler = prompt.task === 'review' ? (p) => JSON.stringify(analyzeText(extractContent(p.user))) : this.tasks.get(prompt.task);
+    if (!handler) {
       call.outcome = 'bad_request';
       throw new ProviderError('bad_request', `Mock provider does not support task "${prompt.task}"`, { retryable: false });
     }
 
-    const text = failure === 'malformed'
-      ? 'I am sorry, I could not format that as JSON.'
-      : JSON.stringify(analyzeText(extractContent(prompt.user)));
+    const text = failure === 'malformed' ? 'I am sorry, I could not format that as JSON.' : handler(prompt, request);
     if (failure) call.outcome = failure;
-    return { text, usage: { inputTokens: prompt.inputTokens, outputTokens: Math.min(model.maxOutputTokens, estimateTokens(text)) } };
+    const limit = Math.min(model.maxOutputTokens, maxOutputTokens ?? Infinity);
+    return { text, usage: { inputTokens: prompt.inputTokens, outputTokens: Math.min(limit, estimateTokens(text)) } };
   }
 
   /**
@@ -72,8 +92,8 @@ export class MockProvider {
     return this.calls.filter((call) => Object.entries(filter).every(([key, value]) => call[key] === value)).length;
   }
 
-  #takeFailure(globalIndex) {
-    const rule = this.failures.find((r) => r.globalIndex === globalIndex && r.remaining > 0);
+  #takeFailure(globalIndex, pass) {
+    const rule = this.failures.find((r) => r.globalIndex === globalIndex && r.remaining > 0 && (!r.pass || r.pass === pass));
     if (!rule) return null;
     rule.remaining -= 1;
     return rule.kind;
@@ -81,7 +101,8 @@ export class MockProvider {
 }
 
 /**
- * Parses CLI failure specs like "2:3:rate_limit" (split 2 fails 3 times).
+ * Parses CLI failure specs like "2:3:rate_limit" (split 2 fails 3 times) or
+ * "2:1:timeout:extract" (only calls of the "extract" pass).
  *
  * @param {string[]} specs
  * @returns {FailureRule[]}
@@ -89,10 +110,10 @@ export class MockProvider {
  */
 export function parseFailureSpecs(specs = []) {
   return specs.map((spec) => {
-    const [index, times, kind] = spec.split(':');
-    if (!/^\d+$/.test(index) || !/^\d+$/.test(times) || !(kind in FAILURE_KINDS)) {
-      throw new Error(`Invalid failure spec "${spec}". Use <splitIndex>:<times>:<${Object.keys(FAILURE_KINDS).join('|')}>`);
+    const [index, times, kind, pass, ...rest] = spec.split(':');
+    if (!/^\d+$/.test(index) || !/^\d+$/.test(times) || !(kind in FAILURE_KINDS) || rest.length || (pass !== undefined && !/^[a-z-]+$/.test(pass))) {
+      throw new Error(`Invalid failure spec "${spec}". Use <splitIndex>:<times>:<${Object.keys(FAILURE_KINDS).join('|')}>[:<pass>]`);
     }
-    return { globalIndex: Number(index), times: Number(times), kind };
+    return { globalIndex: Number(index), times: Number(times), kind, ...(pass && { pass }) };
   });
 }

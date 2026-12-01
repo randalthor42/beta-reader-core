@@ -62,6 +62,20 @@ describe('chapter detection', () => {
     assert.equal(parseNumber('XIV'), 14);
     assert.equal(parseNumber('Seven'), 7);
     assert.equal(parseNumber('hello'), null);
+    assert.equal(parseNumber('Twenty-One'), 21);
+    assert.equal(parseNumber('twenty one'), 21);
+    assert.equal(parseNumber('Ninety-Nine'), 99);
+    assert.equal(parseNumber('One Hundred and Five'), 105);
+    assert.equal(parseNumber('Nine Hundred Ninety-Nine'), 999);
+    assert.equal(parseNumber('One Two'), 1, 'the longest leading part that is a number');
+    assert.equal(parseNumber('and'), null);
+  });
+
+  it('reads chapter numbers written as words past twenty', () => {
+    const words = ['Nineteen', 'Twenty', 'Twenty-One', 'Twenty-Two', 'Thirty', 'Thirty-One'];
+    const text = words.map((w) => `Chapter ${w}: A Title\n\n${paragraph(30)}`).join('\n\n');
+    const result = numberedHeadingDetector.detect(text);
+    assert.deepEqual(result.headings.map((h) => h.title.split(':')[0]), words.map((w) => `Chapter ${w}`));
   });
 
   it('uses the most frequent markdown heading level', () => {
@@ -80,6 +94,19 @@ describe('chapter detection', () => {
     const result = detectors().detect(`${opening}\n\nChapter 1\n\nA.\n\nChapter 2\n\nB.`);
     assert.equal(result.chapters[0].title, 'Front Matter');
     assert.equal(result.chapters.length, 3);
+  });
+
+  it('does not count a table of contents as front matter, however long', () => {
+    const titles = Array.from({ length: 60 }, (_, i) => `Chapter ${i + 1}: The Long Road Home Again`);
+    const body = titles.map((t, i) => `${t}\n\n${paragraph(20)} ${i}.`).join('\n\n');
+    const result = detectors().detect(`My Book\n\nContents\n${titles.map((t, i) => `${t} .... ${i + 3}`).join('\n')}\n\n${body}`);
+    assert.equal(result.chapters.length, 60);
+    assert.equal(result.chapters[0].title, titles[0]);
+    const titlesOnly = detectors().detect(`Contents\n${titles.map((t) => t.replace(/^Chapter \d+: /, '')).join('\n')}\n\n${body}`);
+    assert.equal(titlesOnly.chapters[0].title, titles[0], 'entries naming only the title');
+    const withPreface = detectors().detect(`Preface\n\n${paragraph(160)}\n\nContents\n${titles.join('\n')}\n\n${body}`);
+    assert.equal(withPreface.chapters[0].title, 'Front Matter', 'real prose before the contents still counts');
+    assert.equal(withPreface.chapters.length, 61);
   });
 });
 

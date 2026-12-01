@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "description": "Defaults for npm run simulate and npm run simulate:http (scripts/simulate.js). Story defaults come from config/story-generator.config.json; memory map settings from config/memory-map.config.json.",
+
+  "defaults": {
+    "stories": 4,
+    "model": "mock-pro",
+    "strategy": "two-pass-memory",
+    "extractor": "oracle",
+    "format": "docx",
+    "latencyMs": 0,
+    "extractLatencyRatio": 0.4,
+    "retryDelayMs": 10,
+    "pollMs": 20,
+    "timeoutSeconds": 300,
+    "expect": "completed"
+  },
+
+  "variations": [
+    { "label": "defaults", "story": {} },
+    { "label": "orbital station, spelled-out chapter numbers", "story": { "kit": "orbital-station", "numbering": "words" } },
+    { "label": "contents page, two reveals, shared names", "story": { "tableOfContents": true, "reveals": 2, "sharedNames": 1, "cast": 12 } },
+    { "label": "a chapter too long for one passage, roman numerals, open ending", "story": { "kit": "orbital-station", "oversizedChapters": 1, "oversizeFactor": 10, "numbering": "roman", "openEnding": true } }
+  ],
+
+  "server": {
+    "host": "127.0.0.1",
+    "port": 0
+  },
+
+  "checks": {
+    "reportFormats": ["json", "md", "html", "csv", "txt"],
+    "dormantViewBudget": 1000000
+  }
+}
